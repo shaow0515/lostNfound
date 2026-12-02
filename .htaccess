@@ -1,0 +1,6 @@
+# Generated educational scaffold. Contributor: ChatGPT; student author to review.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(?:app|config|database|docs|scripts|storage|tests|vendor)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:composer\.(?:json|lock)|README.*|.*\.bat)$ - [F,L,NC]
+RewriteRule ^$ public/ [R=302,L]
