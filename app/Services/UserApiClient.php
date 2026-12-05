@@ -4,17 +4,21 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\HttpException;
+use App\Models\User;
 
 class UserApiClient
 {
     public function fetch(string $id): array
     {
-        if (config('app.demo_mode')) {
+        if (config('app.demo_mode') && in_array($id, ['DEMO001', 'DEMO002'], true)) {
             return match ($id) {
                 'DEMO001' => ['userId' => $id, 'userName' => 'Demo Student A'],
                 'DEMO002' => ['userId' => $id, 'userName' => 'Demo Student B'],
-                default => throw new HttpException(401, 'Please select a valid demo user.'),
             };
+        }
+        $local = User::find($id);
+        if ($local && $local->isActive()) {
+            return ['userId' => $local->user_id, 'userName' => $local->full_name];
         }
         $endpoint = config('services.user_api_url');
         $parts = is_string($endpoint) ? parse_url($endpoint) : false;
