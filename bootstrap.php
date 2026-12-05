@@ -8,6 +8,28 @@ if (!is_file(ROOT . '/vendor/autoload.php')) {
     exit('Dependencies missing. Run SETUP.bat from the Laragon Terminal.');
 }
 require ROOT . '/vendor/autoload.php';
+
+// Load local environment settings.
+$envFile = ROOT . '/.env.local';
+
+if (is_file($envFile)) {
+    $envValues = parse_ini_file($envFile, false, INI_SCANNER_RAW);
+
+    if ($envValues === false) {
+        throw new RuntimeException('Unable to load .env.local');
+    }
+
+    foreach ($envValues as $key => $value) {
+        if (!is_string($value) || !preg_match('/^[A-Z][A-Z0-9_]*$/', (string) $key)) {
+            continue;
+        }
+
+        putenv($key . '=' . $value);
+        $_ENV[$key] = $value;
+        $_SERVER[$key] = $value;
+    }
+}
+
 require ROOT . '/app/helpers.php';
 $GLOBALS['config'] = require ROOT . '/config/example.php';
 if (is_file(ROOT . '/config/local.php')) {

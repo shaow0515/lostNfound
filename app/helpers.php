@@ -60,19 +60,77 @@ function userId(): ?string
     return is_string($id) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $id) ? $id : null;
 }
 
+function currentUser(): ?App\Models\User
+{
+    $id = userId();
+    if (!$id || (config('app.demo_mode') && in_array($id, ['DEMO001', 'DEMO002'], true))) { return null; }
+    $user = App\Models\User::find($id);
+    return $user && $user->isActive() && sessionVersionMatches($_SESSION['tulfms_session_version'] ?? null, $user->session_version) ? $user : null;
+}
+
+function sessionVersionMatches(mixed $sessionVersion, mixed $userVersion): bool
+{
+    if ((!is_int($sessionVersion) && !is_string($sessionVersion)) || (!is_int($userVersion) && !is_string($userVersion))) { return false; }
+    $session = (string) $sessionVersion;
+    $current = (string) $userVersion;
+    return preg_match('/^[1-9][0-9]{0,9}$/D', $session) === 1 && preg_match('/^[1-9][0-9]{0,9}$/D', $current) === 1 && hash_equals($current, $session);
+}
+
+function establishUserSession(App\Models\User $user): void
+{
+    if (!sessionVersionMatches($user->session_version, $user->session_version)) { throw new RuntimeException('Session version is unavailable.'); }
+    session_regenerate_id(true);
+    $_SESSION[config('app.user_session_key')] = $user->user_id;
+    $_SESSION['tulfms_user_role'] = $user->role;
+    $_SESSION['tulfms_session_version'] = (string) $user->session_version;
+    unset($_SESSION['password_reset_hash']);
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
+function clearUserSession(): void
+{
+    unset($_SESSION[config('app.user_session_key')], $_SESSION['tulfms_user_role'], $_SESSION['tulfms_session_version'], $_SESSION['password_reset_hash']);
+    session_regenerate_id(true);
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
 function requireUser(): string
 {
     if (config('app.demo_mode') && !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
         throw new App\Core\HttpException(403, 'Demo access is available only on this computer.');
     }
     if ($id = userId()) {
-        return $id;
+        if (config('app.demo_mode') && in_array($id, ['DEMO001', 'DEMO002'], true)) { return $id; }
+        if (currentUser()) { return $id; }
+        $user = App\Models\User::find($id);
+        if ($user && $user->isActive() && !sessionVersionMatches($_SESSION['tulfms_session_version'] ?? null, $user->session_version)) {
+            clearUserSession();
+            flash('Your session has expired. Please sign in again.');
+            redirect('login');
+        }
+        clearUserSession();
+        throw new App\Core\HttpException(403, 'This account is inactive or no longer available.');
     }
     if (!config('app.demo_mode') && config('app.login_url')) {
         header('Location: ' . config('app.login_url'), true, 303);
         exit;
     }
     redirect('login');
+}
+
+function requireActiveUser(): App\Models\User
+{
+    requireUser();
+    $user = currentUser();
+    if (!$user) { throw new App\Core\HttpException(403, 'This page is unavailable for demo accounts.'); }
+    return $user;
+}
+
+function requireRole(string ...$roles): App\Models\User
+{
+    $user = requireActiveUser();
+    if (!in_array($user->role, $roles, true)) { throw new App\Core\HttpException(403, 'You are not authorised to access this page.'); }
+    return $user;
 }
 
 function requestString(array $source, string $key, string $default = ''): string
@@ -90,5 +148,6 @@ function logFailure(Throwable $error, string $reference): void
     if (!is_dir($dir)) {
         mkdir($dir, 0775, true);
     }
-    error_log(date(DATE_ATOM) . ' [' . $reference . '] ' . get_class($error) . ': ' . $error->getMessage() . PHP_EOL, 3, $dir . '/app.log');
+    $safeReference = preg_match('/^[a-f0-9]{12}$/D', $reference) ? $reference : 'unavailable';
+    error_log(date(DATE_ATOM) . ' [' . $safeReference . '] Application error (' . get_class($error) . ').' . PHP_EOL, 3, $dir . '/app.log');
 }

@@ -1,0 +1,7 @@
+<section class="account-page"><div class="page-heading"><div><p class="eyebrow">ACCOUNT MANAGEMENT</p><h1>Account security</h1><p class="muted">Role: <?= esc($user->role) ?> · Account status: <?= esc($user->status) ?></p></div><a class="button secondary" href="<?= esc(url('profile')) ?>">Profile details</a></div>
+<div class="panel form-panel narrow-panel"><?php if ($errors): ?><div class="error-summary"><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach ?></ul></div><?php endif ?>
+<h2>Change password</h2><form method="post" action="<?= esc(url('account')) ?>"><?= csrf() ?>
+  <label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required>
+  <div class="two-col"><div><label for="password">New password</label><input id="password" type="password" name="password" maxlength="255" autocomplete="new-password" required><p class="field-hint">Use 12–<?= PASSWORD_DEFAULT === PASSWORD_BCRYPT ? '72' : '255' ?> bytes; non-ASCII characters can use multiple bytes.</p></div><div><label for="password_confirmation">Confirm new password</label><input id="password_confirmation" type="password" name="password_confirmation" maxlength="255" autocomplete="new-password" required></div></div>
+  <div class="form-actions"><button class="button" type="submit">Update password</button></div>
+</form></div></section>

@@ -4,3 +4,4 @@
 /storage/logs/*
 !/storage/photos/.gitkeep
 !/storage/logs/.gitkeep
+.env.local

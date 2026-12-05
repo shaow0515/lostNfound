@@ -16,9 +16,16 @@ return [
         // Supply an absolute path such as /tulfms/public/login.php on integration.
         'login_url' => '',
     ],
+    'password_reset' => [
+        // Set a long random secret only in ignored local configuration when delivery is configured.
+        'throttle_secret' => '',
+    ],
     'services' => [
         // Generated during SETUP.bat. Share only with your trusted teammate.
         'lost_api_key' => '',
+        // Configure module-specific server-side keys only in ignored config/local.php.
+        // Example: ['lost_reporting' => '', 'found_item' => '', 'ownership_claims' => '']
+        'notification_api_keys' => [],
         // Set to your teammate's GET user endpoint when demo_mode=false.
         // The client appends userId and requestID as query parameters.
         'user_api_url' => '',
