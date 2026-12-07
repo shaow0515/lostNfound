@@ -1,0 +1,45 @@
+.found-register-float{position:fixed;right:8.7vw;bottom:13.5vh;z-index:90;display:flex;align-items:center;gap:12px;text-decoration:none;color:#132536}
+.found-register-plus{display:grid;place-items:center;width:56px;height:56px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(243,222,195,.82);font-size:26px;line-height:1;box-shadow:0 8px 24px rgba(19,37,54,.18);backdrop-filter:blur(12px)}
+.found-register-hint{position:relative;padding:11px 16px;border-radius:11px;background:#172c3e;color:white;font-size:13px;font-weight:600;opacity:0;transform:translateX(8px);transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+.found-register-hint:after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;background:#172c3e;transform:translateY(-50%) rotate(45deg)}
+.found-register-float:hover .found-register-hint,.found-register-float:focus-visible .found-register-hint{opacity:1;transform:none}
+.found-register-float:focus-visible{outline:3px solid #17354d;outline-offset:4px;border-radius:35px}
+.found-register-form{gap:24px;align-items:start}
+.found-register-form .panel.form-panel,.found-register-form .aside-note{overflow:visible;background:rgba(248,250,251,.56);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 15px 38px rgba(18,37,53,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:28px}
+.found-register-form h2{font:400 22px Georgia,serif;color:#132536;margin:0 0 5px}
+.found-register-form .muted,.found-register-form .field-help{color:#4b6478}
+.found-register-form .form-grid{gap:16px}
+.found-register-form label{font-size:12px;color:#24425b;margin-bottom:7px}
+.found-register-form input:not([type=checkbox]):not([type=file]),.found-register-form select,.found-register-form textarea,.found-select-trigger,.found-date-trigger{width:100%;min-height:42px;padding:10px 14px;border:1px solid rgba(158,174,185,.45);border-radius:11px;background-color:rgba(255,255,255,.7);color:#132536;font-family:inherit;font-size:14px}
+.found-register-form .form-section{margin-top:22px;padding-top:22px;border-top:1px solid rgba(44,69,84,.16)}
+.found-register-form .upload-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:154px;border:1px dashed #a6b5bf;border-radius:14px;background:rgba(255,255,255,.26);padding:22px;text-align:center}
+.found-register-form .upload-area input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.found-register-form .upload-area .found-choose-files{display:inline-block;margin:2px 0 0;padding:10px 20px;border:1px solid #bfcbd1;border-radius:999px;background:rgba(255,255,255,.7);cursor:pointer}
+.found-register-form .upload-area:focus-within .found-choose-files{outline:2px solid #17354d;outline-offset:2px}
+.found-register-form .aside-note{margin-top:18px;color:#405b70}
+.found-register-form .aside-note h3{text-transform:uppercase;font-size:11px;letter-spacing:.16em;color:#35536c;margin:0 0 10px}
+.found-register-form .form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.found-picker{position:relative}
+.found-picker select,.found-picker input[type=date]{position:absolute!important;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important;left:0;bottom:0}
+.found-select-trigger,.found-date-trigger{text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.found-select-trigger:after{content:"";width:8px;height:8px;border-right:1.5px solid #37566c;border-bottom:1.5px solid #37566c;transform:rotate(45deg);margin-right:3px}
+.found-date-trigger small{font-size:11px;background:rgba(57,80,100,.1);padding:3px 9px;border-radius:99px}
+.found-picker-menu{position:absolute;z-index:70;top:calc(100% + 6px);left:0;width:100%;max-height:260px;overflow:auto;background:rgba(252,253,253,.97);border:1px solid #d3dce0;border-radius:14px;box-shadow:0 16px 34px rgba(15,33,45,.2);padding:6px}
+.found-picker-menu[hidden]{display:none}
+.found-picker-menu button{font:inherit;color:#132536;cursor:pointer}
+.found-option{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:transparent;padding:9px 11px}
+.found-option:hover,.found-option[aria-selected=true]{background:#dce8ee}
+.found-calendar{width:280px;max-width:min(280px,90vw);padding:14px}
+.found-calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:bold 16px Georgia,serif}
+.found-calendar-head button{border:1px solid #d5dee1;border-radius:8px;background:white;width:29px;height:29px}
+.found-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.found-calendar-grid span{font-size:11px;color:#60788c;padding:5px 0}
+.found-calendar-grid button{border:0;border-radius:8px;background:transparent;height:32px;font-size:13px}
+.found-calendar-grid button:hover{background:#e4edf1}.found-calendar-grid button[aria-pressed=true]{background:#142b40;color:white}.found-calendar-grid button:disabled{color:#b9c3c8;cursor:default}
+@media(max-width:700px){.found-register-float{right:18px;bottom:18px}.found-register-form .panel.form-panel,.found-register-form .aside-note{padding:20px}}
+
+.tulfms-found-form-back { margin-top: 0; }
+.found-register-form .panel.form-panel { background: rgba(248,250,251,.58) !important; }
+.found-register-form .aside-note { background: rgba(248,250,251,.56) !important; }
+.found-picker-menu.found-calendar { max-height: none; overflow: visible; }
+

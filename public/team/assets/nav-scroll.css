@@ -1,0 +1,5 @@
+body.tulfms-shell .tulfms-header-wrap { transition: background-color .2s ease, box-shadow .2s ease; }
+body.tulfms-shell .tulfms-header-wrap.is-scrolled { background-color: #d6e1e5 !important; box-shadow: 0 5px 18px rgba(16,36,56,.12); }
+body.tulfms-page-lost .tulfms-header-wrap.is-scrolled { background-color: #d0dcdd !important; }
+body.tulfms-dark .tulfms-header-wrap.is-scrolled { background-color: #091720 !important; box-shadow: 0 5px 18px rgba(0,0,0,.22); }
+@media (prefers-reduced-motion: reduce) { body.tulfms-shell .tulfms-header-wrap { transition: none; } }
