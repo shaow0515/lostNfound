@@ -1,0 +1,12 @@
+body.tulfms-shell.tulfms-contained-scroll { height:100dvh; overflow:hidden !important; }
+body.tulfms-shell > .tulfms-scroll-area {
+  position:fixed !important;
+  z-index:2;
+  inset:calc(var(--tulfms-nav-height, 80px) + 20px) 0 0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+}
+body.tulfms-shell > .tulfms-scroll-area:focus { outline:none; }
+@media (max-width:720px) { body.tulfms-shell > .tulfms-scroll-area { top:calc(var(--tulfms-nav-height, 120px) + 8px); } }

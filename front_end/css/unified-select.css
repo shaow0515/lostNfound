@@ -1,0 +1,14 @@
+.tulfms-select-wrap { position:relative; display:block; width:100%; min-width:0; }
+.tulfms-select-native { position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important; padding:0 !important; opacity:0 !important; pointer-events:none; }
+.tulfms-select-trigger { box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:42px; padding:10px 14px; text-align:left; font:inherit; font-size:14px; color:#132536; border:1px solid rgba(158,174,185,.55); border-radius:11px; background:rgba(255,255,255,.72); cursor:pointer; }
+.tulfms-select-trigger::after { content:''; flex:none; width:8px; height:8px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+.tulfms-select-trigger:focus-visible { outline:2px solid #b88d40; outline-offset:2px; }
+.tulfms-select-trigger:disabled { opacity:.55; cursor:not-allowed; }
+.tulfms-select-menu { position:fixed; z-index:9999; box-sizing:border-box; max-height:260px; overflow:auto; padding:6px; border:1px solid #d3dce0; border-radius:14px; background:rgba(252,253,253,.98); box-shadow:0 16px 34px rgba(15,33,45,.24); }
+.tulfms-select-option { display:block; width:100%; padding:9px 11px; border:0; border-radius:8px; background:transparent; color:#132536; text-align:left; font:inherit; font-size:14px; cursor:pointer; }
+.tulfms-select-option:hover,.tulfms-select-option:focus-visible,.tulfms-select-option[aria-selected=true] { background:#dce8ee; outline:none; }
+.tulfms-select-option:disabled { opacity:.5; cursor:not-allowed; }
+body.tulfms-dark .tulfms-select-trigger { background:rgba(8,18,28,.78); color:#f8f4ec; border-color:rgba(211,219,228,.25); }
+body.tulfms-dark .tulfms-select-menu { background:rgba(11,23,34,.98); border-color:rgba(232,196,117,.4); }
+body.tulfms-dark .tulfms-select-option { color:#f8f4ec; }
+body.tulfms-dark .tulfms-select-option:hover,body.tulfms-dark .tulfms-select-option:focus-visible,body.tulfms-dark .tulfms-select-option[aria-selected=true] { background:rgba(232,196,117,.22); color:#ffe3a0; }

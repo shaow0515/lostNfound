@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * TULFMS — Ownership Claim Verification and Handover Management
+ * Module-to-module API configuration (IFA endpoints and shared secret).
+ *
+ * Author: [Your Full Name]
+ * Module: BMIT3173 Integrative Programming — Module 4
+ */
+
+declare(strict_types=1);
+
+return [
+    'api_key' => env('API_KEY', 'tulfms-mod4-dev-key'),
+    'allowed_modules' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('API_ALLOWED_MODULES', 'module1,module2,module3,module4,postman'))
+    ))),
+    'mode' => env('INTEGRATION_MODE', 'auto'),
+    'timeout' => (int) env('INTEGRATION_TIMEOUT', 3),
+    'found_item' => [
+        'base_url' => env('FOUND_ITEM_API_BASE_URL', 'http://127.0.0.1:8001'),
+        'path' => env('FOUND_ITEM_API_PATH', '/api/mock/found-items/{id}'),
+    ],
+    'notification' => [
+        'base_url' => env('NOTIFICATION_API_BASE_URL', 'http://127.0.0.1:8001'),
+        'path' => env('NOTIFICATION_API_PATH', '/api/mock/notifications'),
+    ],
+];
