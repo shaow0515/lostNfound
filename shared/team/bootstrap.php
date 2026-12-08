@@ -42,6 +42,8 @@ $config['password_reset']['throttle_secret'] = hash_hmac(
     $key,
 );
 $config['services']['lost_api_key'] = $key;
+$config['services']['user_api_url'] = Settings::teamUrl('api/users/profile');
+$config['services']['user_api_key'] = $key;
 $config['services']['notification_api_keys']['ownership_claims'] = $key;
 $resetConfig = dirname(__DIR__, 2) . '/config/team.local.php';
 if (is_file($resetConfig)) {
@@ -65,7 +67,7 @@ if (PHP_SAPI !== 'cli') {
         ? $_GET['route']
         : '';
     $machineRequest =
-        $requestedRoute === 'api/lost-reports' ||
+        in_array($requestedRoute, ['api/lost-reports', 'api/users/profile'], true) ||
         ($requestedRoute === 'api/notifications' &&
             ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST');
     if (!$machineRequest) {
