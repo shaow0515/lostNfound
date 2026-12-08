@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei
 
 declare(strict_types=1);
 
@@ -32,6 +33,7 @@ $path = '/'.trim($request->getPathInfo(), '/');
 $GLOBALS['foundRequest'] = $request;
 $GLOBALS['foundBase'] = $base;
 $isApi = str_starts_with($path, '/api/');
+$request->attributes->set('found_api_response', $isApi);
 $jsonError = $isApi || $request->expectsJson();
 
 try {
@@ -104,6 +106,9 @@ try {
                 );
             }
             limitApi($request->ip() ?? '', $teamApi ? 120 : 60);
+            if (!$teamApi) {
+                validateFoundApiTrace($request);
+            }
         } else {
             $request->attributes->set('module_actor', (new ModuleIdentity())->current());
         }

@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei
 
 declare(strict_types=1);
 
@@ -19,6 +20,7 @@ class ClaimIntegrationController
         FoundItemService $service,
     ): JsonResponse {
         $this->authorize($request);
+        validateFoundApiTrace($request);
         $item = $service->find($id);
         return json([
             'status' => 'success',
@@ -41,13 +43,9 @@ class ClaimIntegrationController
     public function notify(Request $request): JsonResponse
     {
         $this->authorize($request);
+        $requestId = validateFoundApiTrace($request, requiresRequestId: true);
         $data = $request->validate([
             'recipientUserId' => ['required', 'integer', 'min:1'],
-            'requestID' => [
-                'required',
-                'string',
-                'regex:/^[A-Za-z0-9_-]{1,64}$/D',
-            ],
             'type' => [
                 'required',
                 'string',
@@ -72,8 +70,8 @@ class ClaimIntegrationController
             'Claim account has no linked campus account.',
         );
         $payload = [
-            'requestID' => $data['requestID'],
-            'sourceEventId' => $data['requestID'],
+            'requestID' => $requestId,
+            'sourceEventId' => $requestId,
             'recipientUserId' => $recipient,
             'eventType' => $data['type'],
             'title' => $data['title'],

@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei
 
 declare(strict_types=1);
 
@@ -66,29 +67,18 @@ final class MySqlFoundItemRepository implements FoundItemRepository
 
     public function all(): array
     {
-        $records = FoundRecord::all();
-        $details = FoundRecordDetails::whereIn(
-            'found_item_id',
-            $records->modelKeys(),
-        )
+        return FoundRecord::with('details')
             ->get()
-            ->keyBy('found_item_id');
-        return $records
-            ->map(
-                fn(FoundRecord $record) => $this->data(
-                    $record,
-                    $details->get($record->id),
-                ),
-            )
+            ->map(fn(FoundRecord $record) => $this->data($record, $record->details))
             ->all();
     }
 
     public function find(string $id): array
     {
         abort_unless(ctype_digit($id) && strlen($id) <= 10, 404);
-        $record = FoundRecord::find($id);
+        $record = FoundRecord::with('details')->find($id);
         abort_unless($record, 404, 'This found item does not exist.');
-        return $this->data($record, FoundRecordDetails::find($id));
+        return $this->data($record, $record->details);
     }
 
     public function insert(array $item): array
@@ -100,10 +90,7 @@ final class MySqlFoundItemRepository implements FoundItemRepository
                         'registered_by' => (int) $item['owner_id'],
                     ],
                 );
-                $details = FoundRecordDetails::create([
-                    'found_item_id' => $record->id,
-                    'payload' => $item,
-                ]);
+                $details = $record->details()->create(['payload' => $item]);
                 return $this->data($record, $details);
             },
         );
@@ -119,8 +106,7 @@ final class MySqlFoundItemRepository implements FoundItemRepository
             function () use ($id, $version, $change) {
                 $record = FoundRecord::lockForUpdate()->find($id);
                 abort_unless($record, 404);
-                $details = FoundRecordDetails::find($id);
-                $item = $this->data($record, $details);
+                $item = $this->data($record, $record->details);
                 abort_if(
                     $item['version'] !== $version,
                     409,
@@ -129,10 +115,7 @@ final class MySqlFoundItemRepository implements FoundItemRepository
                 $next = $change($item);
                 $next['version'] = $version + 1;
                 $record->fill($this->fields($next))->save();
-                $details = FoundRecordDetails::updateOrCreate(
-                    ['found_item_id' => $record->id],
-                    ['payload' => $next],
-                );
+                $details = $record->details()->updateOrCreate([], ['payload' => $next]);
                 return $this->data($record, $details);
             },
         );
