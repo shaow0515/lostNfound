@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\HttpException;
-use App\Models\User;
 
 class UserApiClient
 {
@@ -15,10 +14,6 @@ class UserApiClient
                 'DEMO001' => ['userId' => $id, 'userName' => 'Demo Student A'],
                 'DEMO002' => ['userId' => $id, 'userName' => 'Demo Student B'],
             };
-        }
-        $local = User::find($id);
-        if ($local && $local->isActive()) {
-            return ['userId' => $local->user_id, 'userName' => $local->full_name];
         }
         $endpoint = config('services.user_api_url');
         $parts = is_string($endpoint) ? parse_url($endpoint) : false;

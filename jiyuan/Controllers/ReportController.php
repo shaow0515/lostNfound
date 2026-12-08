@@ -97,7 +97,7 @@ class ReportController
             [$data, $errors] = (new ReportValidator())->validate($_POST);
             $removePhoto = requestString($_POST, 'remove_photo') === '1';
             if (!$errors) {
-                // Real mode makes an HTTP request here; demo mode returns a labelled fixture.
+                // Retrieve the active reporter profile from User Management before saving.
                 $profile = (new UserApiClient())->fetch($uid);
                 $photos = new PhotoService();
                 $newPhoto = null;
