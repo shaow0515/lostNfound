@@ -12,6 +12,7 @@ use App\Controllers\NotificationApiController;
 use App\Controllers\NotificationController;
 use App\Controllers\ReportController;
 use App\Controllers\UserController;
+use App\Controllers\UserProfileApiController;
 use App\Core\HttpException;
 
 $api =
@@ -44,6 +45,7 @@ try {
         'reports/withdraw' => ['POST'],
         'reports/photo' => ['GET'],
         'api/lost-reports' => ['GET'],
+        'api/users/profile' => ['GET'],
         'notifications' => ['GET'],
         'api/notifications' => ['GET', 'POST'],
         'api/notifications/history' => ['GET'],
@@ -85,6 +87,7 @@ try {
         'reports/withdraw' => (new ReportController())->withdraw(),
         'reports/photo' => (new ReportController())->photo(),
         'api/lost-reports' => (new LostApiController())->index(),
+        'api/users/profile' => (new UserProfileApiController())->show(),
         'notifications' => (new NotificationController())->page(),
         'api/notifications' => $method === 'POST'
             ? (new NotificationApiController())->create()
