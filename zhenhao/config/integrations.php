@@ -10,8 +10,12 @@
 
 declare(strict_types=1);
 
+$apiKey = env('API_KEY');
+
 return [
-    'api_key' => env('API_KEY', 'tulfms-mod4-dev-key'),
+    'api_key' => is_string($apiKey) && preg_match('/^[\x21-\x7e]{32,512}$/D', $apiKey)
+        ? $apiKey
+        : '',
     'allowed_modules' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('API_ALLOWED_MODULES', 'module1,module2,module3,module4,postman'))

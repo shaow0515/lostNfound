@@ -8,12 +8,12 @@ use RuntimeException;
 
 final class TeamApi
 {
-    public function request(string $url, ?array $payload = null): array
+    public function request(string $url, ?array $payload = null, ?string $bearer = null): array
     {
         $client = curl_init($url);
         $headers = [
             'Accept: application/json',
-            'Authorization: Bearer ' . Settings::serviceKey(),
+            'Authorization: Bearer ' . ($bearer ?? Settings::serviceKey()),
         ];
         $options = [
             CURLOPT_RETURNTRANSFER => true,

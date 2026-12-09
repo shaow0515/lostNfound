@@ -29,12 +29,75 @@ class NotificationApiController
         try { $payload = json_decode((string) file_get_contents('php://input'), true, 16, JSON_THROW_ON_ERROR); }
         catch (\JsonException) { throw new HttpException(422, 'Invalid notification JSON.'); }
         if (!is_array($payload)) { throw new HttpException(422, 'Invalid notification JSON.'); }
-        $data = (new NotificationValidator())->create($payload);
-        [$notification, $created] = (new NotificationService())->create($data, $sourceModule);
+        $legacy = $sourceModule === 'legacy_claim_bridge';
+        if ($legacy) {
+            $sourceModule = 'ownership_claims';
+            $payload['eventType'] = match ($payload['eventType'] ?? null) {
+                'claim_submitted' => 'claim.claim_submitted',
+                'admin_alert' => 'claim.admin_alert',
+                'claim_status' => 'claim.status_updated',
+                default => $payload['eventType'] ?? null,
+            };
+        }
+        $event = $payload['eventType'] ?? null;
+        $referenceType = $payload['referenceType'] ?? null;
+        $copy = $this->broadcastCopy($sourceModule, $event, $referenceType);
+        $data = (new NotificationValidator())->create(array_replace($payload, [
+            'recipientUserId' => 'broadcast',
+            'title' => $copy,
+            'message' => $copy . '.',
+        ]));
+        if ($data['reference_id'] === null) {
+            throw new HttpException(422, 'A notification record reference is required.');
+        }
+        $occurrence = $payload['eventOccurrence'] ?? null;
+        if ($occurrence !== null && (!is_string($occurrence)
+            || !preg_match('/^[A-Za-z0-9 ._:-]{1,100}$/D', $occurrence))) {
+            throw new HttpException(422, 'Invalid notification occurrence.');
+        }
+        $counts = (new NotificationService())->broadcast($data, $sourceModule, $occurrence, $legacy);
         self::respond([
-            'status' => 'S', 'requestID' => $data['request_id'], 'duplicate' => !$created,
-            'data' => $notification->publicData(),
-        ], $created ? 201 : 200);
+            'status' => 'S', 'requestID' => $data['request_id'],
+            'duplicate' => $counts['created'] === 0 && $counts['duplicates'] > 0, 'data' => $counts,
+        ], $counts['created'] > 0 ? 201 : 200);
+    }
+
+    private function broadcastCopy(string $source, mixed $event, mixed $referenceType): string
+    {
+        $events = match ([$source, $referenceType]) {
+            ['lost_reporting', 'lost_report'] => [
+                'lost.submitted' => 'A lost report was submitted',
+                'lost.updated' => 'A lost report was updated',
+                'lost.withdrawn' => 'A lost report was withdrawn',
+            ],
+            ['found_items', 'found_item'] => [
+                'found.registered' => 'A found item was registered',
+                'found.updated' => 'A found item record was updated',
+            ],
+            ['matching', 'lost_report'] => [
+                'matching.potential_match' => 'A potential item match was identified',
+            ],
+            ['unclaimed_items', 'found_item'] => [
+                'unclaimed.retention_due' => 'A found item reached its retention deadline',
+                'unclaimed.archived' => 'An unclaimed item was archived',
+                'unclaimed.restored' => 'An unclaimed item was restored',
+            ],
+            ['ownership_claims', 'ownership_claim'] => [
+                'claim.claim_submitted' => 'An ownership claim was submitted',
+                'claim.admin_alert' => 'An ownership claim is ready for review',
+                'claim.under_review' => 'An ownership claim entered review',
+                'claim.approved' => 'An ownership claim was approved',
+                'claim.rejected' => 'An ownership claim was rejected',
+                'claim.collection_arranged' => 'A collection was arranged',
+                'claim.handed_over' => 'An item handover was completed',
+                'claim.status_updated' => 'An ownership claim status changed',
+            ],
+            default => [],
+        };
+        if (!is_string($event) || !isset($events[$event])) {
+            throw new HttpException(422, 'Invalid notification event or reference.');
+        }
+        return $events[$event];
     }
 
     private function sourceModule(): string

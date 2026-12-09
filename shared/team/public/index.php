@@ -12,7 +12,7 @@ use App\Controllers\NotificationApiController;
 use App\Controllers\NotificationController;
 use App\Controllers\ReportController;
 use App\Controllers\UserController;
-use App\Controllers\UserProfileApiController;
+use App\Controllers\UserApiController;
 use App\Core\HttpException;
 
 $api =
@@ -45,7 +45,7 @@ try {
         'reports/withdraw' => ['POST'],
         'reports/photo' => ['GET'],
         'api/lost-reports' => ['GET'],
-        'api/users/profile' => ['GET'],
+        'api/users' => ['GET'],
         'notifications' => ['GET'],
         'api/notifications' => ['GET', 'POST'],
         'api/notifications/history' => ['GET'],
@@ -87,7 +87,7 @@ try {
         'reports/withdraw' => (new ReportController())->withdraw(),
         'reports/photo' => (new ReportController())->photo(),
         'api/lost-reports' => (new LostApiController())->index(),
-        'api/users/profile' => (new UserProfileApiController())->show(),
+        'api/users' => (new UserApiController())->show(),
         'notifications' => (new NotificationController())->page(),
         'api/notifications' => $method === 'POST'
             ? (new NotificationApiController())->create()
@@ -115,6 +115,12 @@ try {
             ? 'The application could not complete this request. Check the setup and application log. Reference: ' .
                 $reference
             : $error->getMessage();
+    if (($_GET['route'] ?? null) === 'api/users' && class_exists(UserApiController::class)) {
+        UserApiController::respond([
+            'status' => $status >= 500 ? 'E' : 'F',
+            'message' => $message,
+        ], $status);
+    }
     if ($api && class_exists(NotificationApiController::class)) {
         NotificationApiController::respond(
             [

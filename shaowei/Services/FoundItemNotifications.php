@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Integrations\LostItemApiClient;
+use App\Models\FoundItem;
+use App\Strategies\AttributeMatchingStrategy;
+use Shared\NotificationPublisher;
+use Shared\Settings;
+
+final class FoundItemNotifications
+{
+    public static function changed(array $item, string $event): void
+    {
+        if (!Settings::enabled()) {
+            return;
+        }
+        try {
+            NotificationPublisher::send(
+                str_starts_with($event, 'unclaimed.') ? 'unclaimed_items' : 'found_items',
+                $event, 'found_item', (string) $item['id'], (string) $item['version'],
+            );
+            if (!str_starts_with($event, 'unclaimed.')) {
+                self::checkOverdue($item);
+                self::checkMatches($item);
+            }
+        } catch (\Throwable) {
+            error_log('TULFMS could not process a found-item notification.');
+        }
+    }
+
+    public static function checkOverdue(array $item): bool
+    {
+        if (!(new FoundItem($item))->toArray()['overdue']) {
+            return true;
+        }
+        return NotificationPublisher::send(
+            'unclaimed_items', 'unclaimed.retention_due', 'found_item', (string) $item['id'],
+            $item['retain_until'],
+        );
+    }
+
+    public static function checkMatches(array $item, ?array $reports = null): bool
+    {
+        if ($item['status'] !== 'available') {
+            return true;
+        }
+        $matcher = new ItemMatchingService(new AttributeMatchingStrategy());
+        $success = true;
+        foreach ($matcher->match($item, $reports ?? (new LostItemApiClient())->getReports()) as $match) {
+            if (!NotificationPublisher::send(
+                'matching', 'matching.potential_match', 'lost_report', $match['report']['id'],
+                (string) $item['id'],
+            )) {
+                $success = false;
+            }
+        }
+        return $success;
+    }
+}

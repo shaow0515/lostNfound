@@ -27,6 +27,7 @@ class ClaimWorkflow
 {
     private ClaimState $state;
     private ?ClaimNotifier $notifier = null;
+    private ?array $deferredNotification = null;
 
     public function __construct(
         private readonly OwnershipClaim $claim,
@@ -78,12 +79,16 @@ class ClaimWorkflow
 
     public function arrangeCollection(array $data): CollectionArrangement
     {
-        return $this->state->arrangeCollection($this, $data);
+        $result = $this->state->arrangeCollection($this, $data);
+        $this->sendDeferredNotification();
+        return $result;
     }
 
     public function confirmHandover(array $data): Handover
     {
-        return $this->state->confirmHandover($this, $data);
+        $result = $this->state->confirmHandover($this, $data);
+        $this->sendDeferredNotification();
+        return $result;
     }
 
     public function assertAdmin(): void
@@ -150,7 +155,21 @@ class ClaimWorkflow
         $this->state = ClaimStateFactory::make($status);
 
         if ($notificationTitle !== '') {
-            $this->notifyClaimant($notificationTitle, $notificationMessage, $status);
+            $notification = [$notificationTitle, $notificationMessage, $status];
+            if (in_array($status, ['collection_arranged', 'handed_over'], true)) {
+                $this->deferredNotification = $notification;
+            } else {
+                $this->notifyClaimant(...$notification);
+            }
+        }
+    }
+
+    private function sendDeferredNotification(): void
+    {
+        $pending = $this->deferredNotification;
+        $this->deferredNotification = null;
+        if ($pending !== null) {
+            $this->notifyClaimant(...$pending);
         }
     }
 
@@ -169,7 +188,8 @@ class ClaimWorkflow
             $title,
             $message,
             'claim_status',
-            (string) $this->claim->claim_reference
+            (string) $this->claim->claim_reference,
+            $status
         );
     }
 }

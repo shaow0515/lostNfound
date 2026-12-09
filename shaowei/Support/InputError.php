@@ -1,5 +1,4 @@
 <?php
-// Module owner: Ng Shao Wei
 
 namespace App\Support;
 

@@ -16,6 +16,8 @@ use App\Core\Logger;
 use App\Modules\Module4\Models\OwnershipClaim;
 use App\Modules\Module1\Models\User;
 use Throwable;
+use Shared\NotificationPublisher;
+use Shared\Settings;
 
 class ClaimNotifier
 {
@@ -29,9 +31,19 @@ class ClaimNotifier
         string $title,
         string $message,
         string $type,
-        ?string $relatedReference = null
+        ?string $relatedReference = null,
+        ?string $transition = null
     ): void {
         try {
+            if (class_exists(Settings::class) && Settings::enabled()) {
+                require_once dirname(BASE_PATH) . '/shared/NotificationPublisher.php';
+                NotificationPublisher::send(
+                    'ownership_claims',
+                    'claim.' . ($transition ?? $type), 'ownership_claim', (string) $relatedReference,
+                    'state',
+                );
+                return;
+            }
             $this->client->send([
                 'recipientUserId' => (int) $user->id,
                 'recipientEmail' => (string) $user->email,
@@ -41,6 +53,10 @@ class ClaimNotifier
                 'relatedReference' => $relatedReference,
             ]);
         } catch (Throwable $e) {
+            if (class_exists(Settings::class) && Settings::enabled()) {
+                error_log('TULFMS could not process a Claim notification.');
+                return;
+            }
             Logger::error('Notification API call failed: ' . $e->getMessage(), [
                 'user_id' => $user->id,
                 'title' => $title,
@@ -50,6 +66,14 @@ class ClaimNotifier
 
     public function notifyAdmins(string $title, string $message, string $type, ?string $reference = null): void
     {
+        if (class_exists(Settings::class) && Settings::enabled()) {
+            require_once dirname(BASE_PATH) . '/shared/NotificationPublisher.php';
+            NotificationPublisher::send(
+                'ownership_claims', 'claim.admin_alert', 'ownership_claim', (string) $reference,
+                'submitted',
+            );
+            return;
+        }
         $admins = User::query()
             ->where('role', 'admin')
             ->where('is_active', 1)

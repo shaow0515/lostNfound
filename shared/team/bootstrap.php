@@ -9,8 +9,10 @@ use Shared\Settings;
 
 define('ROOT', __DIR__);
 require_once dirname(__DIR__) . '/standalone-autoload.php';
+require_once dirname(__DIR__) . '/UserProfileApiClient.php';
 
 $project = dirname(__DIR__, 2);
+require_once $project . '/shared/NotificationPublisher.php';
 spl_autoload_register(static function (string $class) use (
     $project,
 ): void {
@@ -42,9 +44,13 @@ $config['password_reset']['throttle_secret'] = hash_hmac(
     $key,
 );
 $config['services']['lost_api_key'] = $key;
-$config['services']['user_api_url'] = Settings::teamUrl('api/users/profile');
-$config['services']['user_api_key'] = $key;
-$config['services']['notification_api_keys']['ownership_claims'] = $key;
+$config['services']['user_api_url'] = \Shared\UserProfileApiClient::configuredUrl();
+$config['services']['user_api_key'] = Settings::get('SHARED_USER_API_KEY');
+foreach (\Shared\NotificationPublisher::SOURCES as $source) {
+    $config['services']['notification_api_keys'][$source] = \Shared\NotificationPublisher::key($source);
+}
+// Retain the existing Claim bridge's sender credential for older integrations.
+$config['services']['notification_api_keys']['legacy_claim_bridge'] = $key;
 $resetConfig = dirname(__DIR__, 2) . '/config/team.local.php';
 if (is_file($resetConfig)) {
     $local = require $resetConfig;
@@ -67,7 +73,7 @@ if (PHP_SAPI !== 'cli') {
         ? $_GET['route']
         : '';
     $machineRequest =
-        in_array($requestedRoute, ['api/lost-reports', 'api/users/profile'], true) ||
+        in_array($requestedRoute, ['api/lost-reports', 'api/users'], true) ||
         ($requestedRoute === 'api/notifications' &&
             ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST');
     if (!$machineRequest) {

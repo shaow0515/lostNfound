@@ -44,7 +44,7 @@ class SystemSettingsService
                 SystemSetting::query()->where('setting_key', $key)->update(['setting_value' => $value, 'updated_at' => date('Y-m-d H:i:s')]);
             }
             (new ActivityLogService())->record($actor, 'system.settings_updated');
-            if ($announce) { (new MaintenanceAnnouncementService())->send($values['maintenance_text']); }
+            if ($announce) { (new MaintenanceAnnouncementService())->send(); }
         });
     }
 }

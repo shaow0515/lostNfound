@@ -23,6 +23,9 @@ try {
 }
 ?>
 <div class="lrd-shell">
+  <?php if ($saveMessage !== null): ?>
+    <div class="notice" role="status" data-report-save-success><?= esc($saveMessage) ?></div>
+  <?php endif ?>
   <div class="lrd-top-bar" data-lrd-reveal>
     <a class="tulfms-back-arrow" href="<?= esc(url('reports', $dashboardQuery + ($owner ? ['mine' => '1'] : []))) ?>" aria-label="Back to reports"></a>
     <?php if (!$isOpen): ?><span class="lrd-status-pill is-withdrawn"><i class="lrd-status-dot" aria-hidden="true"></i><?= esc($report->status) ?></span><?php endif ?>

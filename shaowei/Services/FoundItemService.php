@@ -193,11 +193,13 @@ class FoundItemService
             ],
         ]);
         try {
-            return $this->repository->insert($item);
+            $saved = $this->repository->insert($item);
         } catch (Throwable $exception) {
             $this->deletePhotos($photos);
             throw $exception;
         }
+        FoundItemNotifications::changed($saved, 'found.registered');
+        return $saved;
     }
 
     public function update(
@@ -270,6 +272,7 @@ class FoundItemService
                 fn($p) => in_array($p['id'], $removedIds, true),
             ),
         );
+        FoundItemNotifications::changed($item, 'found.updated');
         return $item;
     }
 
@@ -279,7 +282,7 @@ class FoundItemService
         string $reason,
         array $actor,
     ): array {
-        return $this->repository->update($id, $version, function (
+        $saved = $this->repository->update($id, $version, function (
             array $item,
         ) use ($reason, $actor) {
             abort_unless(
@@ -298,6 +301,8 @@ class FoundItemService
             ];
             return $item;
         });
+        FoundItemNotifications::changed($saved, 'unclaimed.archived');
+        return $saved;
     }
 
     public function restore(
@@ -306,7 +311,7 @@ class FoundItemService
         string $reason,
         array $actor,
     ): array {
-        return $this->repository->update($id, $version, function (
+        $saved = $this->repository->update($id, $version, function (
             array $item,
         ) use ($reason, $actor) {
             abort_unless(
@@ -326,5 +331,7 @@ class FoundItemService
             // Preserve the original deadline: restoration does not restart retention.
             return $item;
         });
+        FoundItemNotifications::changed($saved, 'unclaimed.restored');
+        return $saved;
     }
 }

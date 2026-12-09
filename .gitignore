@@ -1,3 +1,9 @@
+/vendor/
+/config/local.php
+/storage/photos/*
+/storage/logs/*
+!/storage/photos/.gitkeep
+!/storage/logs/.gitkeep
 *.log
 .DS_Store
 .env
@@ -26,8 +32,13 @@ Thumbs.db
 /storage/app/private/found-photos/
 /storage/framework/testing/
 /docs/screenshots/
-
 /config/team.local.php
 /shared/team/storage/
 /zhenhao/storage/
 /storage/integration-*/
+
+.env.local
+.env.*
+!.env.example
+
+/IPass.zip

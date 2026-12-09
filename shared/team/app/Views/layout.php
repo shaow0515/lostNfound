@@ -106,7 +106,7 @@
         ?>
         <?php if ($noticeSettings && $noticeSettings['maintenance_enabled'] === '1'): ?>
             <div class="maintenance-notice" role="status">
-                <?= esc($noticeSettings['maintenance_text']) ?>
+                <strong>Maintenance notice:</strong> <?= esc($noticeSettings['maintenance_text']) ?>
             </div>
         <?php endif ?>
 

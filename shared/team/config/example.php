@@ -31,8 +31,9 @@ return [
         // Configure module-specific server-side keys only in ignored config/local.php.
         // Example: ['lost_reporting' => '', 'found_item' => '', 'ownership_claims' => '']
         'notification_api_keys' => [],
-        // Set to your teammate's GET user endpoint when demo_mode=false.
-        // The client appends userId and requestID as query parameters.
+        // Set SHARED_USER_API_KEY in the server environment or ignored root .env.
+        // Use a dedicated key with at least 32 printable non-space characters.
+        // SHARED_USER_API_URL optionally overrides the TEAM GET api/users endpoint.
         'user_api_url' => '',
         'user_api_key' => '',
     ],

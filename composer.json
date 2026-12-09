@@ -22,7 +22,7 @@
     ]
   },
   "scripts": {
-    "dev": "@php -S 127.0.0.1:8000 -t public shared/router.php"
+    "dev": "powershell.exe -NoProfile -File scripts/start_local_apache.ps1"
   },
   "license": "MIT",
   "description": "Campus lost and found PHP application"

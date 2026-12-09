@@ -1,5 +1,4 @@
 <?php
-// Module owner: Ng Shao Wei
 
 use App\Http\Requests\StoreFoundItemRequest;
 use App\Support\InputError;
@@ -129,44 +128,8 @@ function routeIs(string $pattern): bool
     return fnmatch($pattern, $GLOBALS['foundRouteName'] ?? '');
 }
 
-function validateFoundApiTrace(Request $request, bool $requiresRequestId = false): ?string
-{
-    // The lost reports API uses timeStamp, while the Claims client sends timestamp.
-    $dateFormat = 'date_format:Y-m-d H:i:s,Y-m-d\TH:i:sP,Y-m-d\TH:i:s\Z';
-    $trace = $request->validate([
-        'requestID' => [
-            $requiresRequestId ? 'required' : 'required_without_all:timeStamp,timestamp',
-            'nullable',
-            'string',
-            'regex:/^[A-Za-z0-9_-]{1,64}$/D',
-        ],
-        'timeStamp' => ['nullable', 'string', $dateFormat],
-        'timestamp' => ['nullable', 'string', $dateFormat],
-    ]);
-
-    $requestId = $trace['requestID'] ?? null;
-    $request->attributes->set('found_api_request_id', $requestId);
-    return $requestId;
-}
-
 function json(array $data, int $code = 200): JsonResponse
 {
-    if (request()->attributes->get('found_api_response', false)) {
-        $data += [
-            'status' => match (true) {
-                $code >= 500 => 'error',
-                $code >= 400 => 'fail',
-                default => 'success',
-            },
-            'timeStamp' => now()->format('Y-m-d H:i:s'),
-        ];
-
-        $requestId = request()->attributes->get('found_api_request_id');
-        if ($requestId !== null) {
-            $data['requestID'] = $requestId;
-        }
-    }
-
     return new JsonResponse($data, $code);
 }
 

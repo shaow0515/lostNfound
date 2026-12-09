@@ -1,5 +1,4 @@
 <?php
-// Module owner: Ng Shao Wei
 
 declare(strict_types=1);
 
@@ -18,7 +17,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 require dirname(__DIR__).'/shared/load.php';
-require dirname(__DIR__).'/shared/TeamApi.php';
+require_once dirname(__DIR__).'/shared/NotificationPublisher.php';
+require dirname(__DIR__).'/shared/UserProfileApiClient.php';
 require dirname(__DIR__).'/shaowei/Support/http.php';
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
@@ -33,7 +33,6 @@ $path = '/'.trim($request->getPathInfo(), '/');
 $GLOBALS['foundRequest'] = $request;
 $GLOBALS['foundBase'] = $base;
 $isApi = str_starts_with($path, '/api/');
-$request->attributes->set('found_api_response', $isApi);
 $jsonError = $isApi || $request->expectsJson();
 
 try {
@@ -106,11 +105,9 @@ try {
                 );
             }
             limitApi($request->ip() ?? '', $teamApi ? 120 : 60);
-            if (!$teamApi) {
-                validateFoundApiTrace($request);
-            }
         } else {
-            $request->attributes->set('module_actor', (new ModuleIdentity())->current());
+            $writeUsesProfile = in_array($name, ['found.store', 'found.update', 'found.lifecycle'], true);
+            $request->attributes->set('module_actor', (new ModuleIdentity())->current($writeUsesProfile));
         }
 
         $response = $handler($request, ...array_map('rawurldecode', array_slice($matches, 1)));

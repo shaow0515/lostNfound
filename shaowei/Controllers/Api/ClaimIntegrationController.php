@@ -1,5 +1,4 @@
 <?php
-// Module owner: Ng Shao Wei
 
 declare(strict_types=1);
 
@@ -8,7 +7,6 @@ namespace App\Integration;
 use App\Services\FoundItemService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Shared\Database;
 use Shared\Settings;
 use Shared\TeamApi;
 
@@ -20,7 +18,6 @@ class ClaimIntegrationController
         FoundItemService $service,
     ): JsonResponse {
         $this->authorize($request);
-        validateFoundApiTrace($request);
         $item = $service->find($id);
         return json([
             'status' => 'success',
@@ -43,9 +40,13 @@ class ClaimIntegrationController
     public function notify(Request $request): JsonResponse
     {
         $this->authorize($request);
-        $requestId = validateFoundApiTrace($request, requiresRequestId: true);
         $data = $request->validate([
             'recipientUserId' => ['required', 'integer', 'min:1'],
+            'requestID' => [
+                'required',
+                'string',
+                'regex:/^[A-Za-z0-9_-]{1,64}$/D',
+            ],
             'type' => [
                 'required',
                 'string',
@@ -59,20 +60,9 @@ class ClaimIntegrationController
                 'regex:/^[A-Za-z0-9_-]{1,64}$/D',
             ],
         ]);
-        $mapping = Database::pdo('claims')->prepare(
-            'SELECT team_user_id FROM team_claim_identities WHERE claim_user_id = ?',
-        );
-        $mapping->execute([$data['recipientUserId']]);
-        $recipient = $mapping->fetchColumn();
-        abort_unless(
-            is_string($recipient),
-            404,
-            'Claim account has no linked campus account.',
-        );
         $payload = [
-            'requestID' => $requestId,
-            'sourceEventId' => $requestId,
-            'recipientUserId' => $recipient,
+            'requestID' => $data['requestID'],
+            'sourceEventId' => $data['requestID'],
             'eventType' => $data['type'],
             'title' => $data['title'],
             'message' => $data['message'],

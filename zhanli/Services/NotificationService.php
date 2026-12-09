@@ -41,6 +41,35 @@ class NotificationService
         return [$notification, true];
     }
 
+    public function broadcast(array $data, string $source, ?string $occurrence, bool $legacy): array
+    {
+        return DB::connection()->transaction(function () use ($data, $source, $occurrence, $legacy): array {
+            $recipients = User::query()->where('status', 'Active')
+                ->whereIn('role', ['Student', 'Administrator'])
+                ->orderBy('user_id')->lockForUpdate()->pluck('user_id');
+            $counts = ['created' => 0, 'duplicates' => 0];
+            foreach ($recipients as $recipient) {
+                $eventId = hash('sha256', $data['source_event_id'] . ':' . $recipient);
+                // Retries of previously targeted events should preserve the old row and its read state.
+                $priorId = $legacy ? $data['source_event_id'] : ($occurrence === null ? null : hash(
+                    'sha256',
+                    implode("\n", [$data['event_type'], $data['reference_type'], $data['reference_id'], $occurrence, $recipient]),
+                ));
+                if ($priorId !== null && Notification::where('source_module', $source)
+                    ->where('source_event_id', $priorId)->where('user_id', $recipient)->exists()) {
+                    $counts['duplicates']++;
+                    continue;
+                }
+                [, $created] = $this->createInTransaction(array_replace($data, [
+                    'user_id' => $recipient,
+                    'source_event_id' => $eventId,
+                ]), $source);
+                $counts[$created ? 'created' : 'duplicates']++;
+            }
+            return $counts;
+        }, 3);
+    }
+
     public function paginated(string $userId, array $filters): array
     {
         $query = Notification::where('user_id', $userId);

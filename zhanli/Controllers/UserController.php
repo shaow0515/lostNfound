@@ -69,6 +69,9 @@ class UserController
                     throw new HttpException(403, 'Demo access is available only on this computer.');
                 }
                 $id = requestString($_POST, 'demo_user_id');
+                if (!in_array($id, ['DEMO001', 'DEMO002'], true)) {
+                    throw new HttpException(403, 'This demo account is not available.');
+                }
                 $user = (new \App\Services\UserApiClient())->fetch($id);
                 session_regenerate_id(true);
                 $_SESSION[config('app.user_session_key')] = $user['userId'];

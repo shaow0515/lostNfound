@@ -7,7 +7,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 
 class MaintenanceAnnouncementService
 {
-    public function send(string $message): void
+    public function send(): void
     {
         if (DB::connection()->transactionLevel() < 1) { throw new \LogicException('A transaction is required.'); }
         $announcementId = bin2hex(random_bytes(16));
@@ -21,7 +21,9 @@ class MaintenanceAnnouncementService
             $data = $validator->create([
                 'requestID' => $announcementId, 'recipientUserId' => $recipient->user_id,
                 'sourceEventId' => $eventId, 'eventType' => 'maintenance.announcement',
-                'title' => 'Maintenance notice', 'message' => $message,
+                'title' => 'Maintenance notice',
+                'message' => 'A maintenance notice was published or updated.',
+                'referenceType' => 'maintenance_announcement', 'referenceId' => $announcementId,
             ]);
             [, $created] = $notifications->createInTransaction($data, 'system_announcement');
             if (!$created) { throw new \RuntimeException('Duplicate announcement event.'); }

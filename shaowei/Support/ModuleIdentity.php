@@ -33,7 +33,7 @@ class ModuleIdentity
         ];
     }
 
-    public function current(): array
+    public function current(bool $useProfileApi = false): array
     {
         if (self::demoEnabled()) {
             return self::choices()[session('found_actor', 'demo-ng')] ??
@@ -44,9 +44,21 @@ class ModuleIdentity
             if (!$user) {
                 abort(401, 'Sign in through the campus account.');
             }
+            $name = $user['full_name'];
+            if ($useProfileApi) {
+                try {
+                    $profile = (new \Shared\UserProfileApiClient(
+                        \Shared\UserProfileApiClient::configuredUrl(),
+                        \Shared\Settings::get('SHARED_USER_API_KEY'),
+                    ))->fetch($user['user_id']);
+                    $name = $profile['userName'];
+                } catch (\Shared\UserProfileApiFailure $error) {
+                    abort($error->getCode(), $error->getMessage());
+                }
+            }
             return [
                 'id' => (string) \Shared\Identity::claimId($user),
-                'name' => $user['full_name'],
+                'name' => $name,
                 'role' => \Shared\Identity::role($user),
             ];
         }

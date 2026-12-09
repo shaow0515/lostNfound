@@ -1,5 +1,4 @@
 <?php
-// Module owner: Ng Shao Wei
     $paths = [
         'box' =>
             '<path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 4 9-4M12 11v10M7.5 5 17 9"/>',

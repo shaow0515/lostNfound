@@ -82,7 +82,16 @@ class ReportController
         $owner = $report->user_id === $uid;
         if ($owner) { $report->load('events'); }
         $dashboardQuery = $this->dashboardQuery();
-        view('reports/show', compact('report', 'owner', 'dashboardQuery'));
+        $saved = $_SESSION['tulfms_report_saved'] ?? null;
+        $saveMessage = null;
+        if ($owner && is_array($saved) && ($saved['id'] ?? null) === $report->getKey()
+            && ($saved['user_id'] ?? null) === $uid) {
+            $saveMessage = ($saved['edit'] ?? false)
+                ? 'Your report has been updated.'
+                : 'Your lost-item report has been submitted.';
+            unset($_SESSION['tulfms_report_saved']);
+        }
+        view('reports/show', compact('report', 'owner', 'dashboardQuery', 'saveMessage'));
     }
 
     public function form(bool $edit): void
@@ -97,8 +106,18 @@ class ReportController
             [$data, $errors] = (new ReportValidator())->validate($_POST);
             $removePhoto = requestString($_POST, 'remove_photo') === '1';
             if (!$errors) {
-                // Retrieve the active reporter profile from User Management before saving.
-                $profile = (new UserApiClient())->fetch($uid);
+                // Real mode makes an HTTP request here; demo mode returns a labelled fixture.
+                try {
+                    $profile = (new UserApiClient())->fetch($uid);
+                } catch (HttpException $error) {
+                    if (!in_array($error->status, [502, 503], true)) {
+                        throw $error;
+                    }
+                    http_response_code($error->status);
+                    $errors['user_service'] = $error->getMessage();
+                    view('reports/form', compact('report', 'data', 'errors', 'edit'));
+                    return;
+                }
                 $photos = new PhotoService();
                 $newPhoto = null;
                 $oldPhoto = null;
@@ -106,7 +125,7 @@ class ReportController
                     $file = $_FILES['photo'] ?? null;
                     if ($file !== null && !is_array($file)) { throw new HttpException(422, 'Invalid photograph upload.'); }
                     $newPhoto = $photos->upload($file);
-                    $report = DB::connection()->transaction(function () use ($edit, $uid, $profile, $data, $newPhoto, $removePhoto, &$oldPhoto) {
+                    [$report, $eventId] = DB::connection()->transaction(function () use ($edit, $uid, $profile, $data, $newPhoto, $removePhoto, &$oldPhoto) {
                         $reporter = Reporter::updateOrCreate(['user_id' => $uid], ['name' => $profile['userName']]);
                         if ($edit) {
                             $record = LostReport::where('user_id', $uid)->lockForUpdate()->find($this->id());
@@ -122,12 +141,13 @@ class ReportController
                             $oldPhoto = $record->photo_path;
                             $record->photo_path = $newPhoto;
                         }
+                        $changed = $record->isDirty() || $newPhoto !== null || $removePhoto;
                         $record->save();
-                        $record->events()->create([
+                        $event = $record->events()->create([
                             'action' => $edit ? 'Updated' : 'Submitted',
                             'message' => $edit ? 'Report details were updated.' : 'Lost-item report submitted and open for matching.',
                         ]);
-                        return $record;
+                        return [$record, !$edit || $changed ? $event->getKey() : null];
                     });
                 } catch (\Throwable $error) {
                     $photos->delete($newPhoto);
@@ -136,7 +156,17 @@ class ReportController
                 }
                 if (!$errors) {
                     $photos->delete($oldPhoto);
-                    flash($edit ? 'Your report has been updated.' : 'Your lost-item report has been submitted.');
+                    if ($eventId !== null) {
+                        \Shared\NotificationPublisher::send(
+                            'lost_reporting', $edit ? 'lost.updated' : 'lost.submitted',
+                            'lost_report', (string) $report->id, (string) $eventId,
+                        );
+                    }
+                    $_SESSION['tulfms_report_saved'] = [
+                        'id' => $report->getKey(),
+                        'user_id' => $uid,
+                        'edit' => $edit,
+                    ];
                     redirect('reports/show', ['id' => $report->id]);
                 }
             }
@@ -150,14 +180,19 @@ class ReportController
         verifyCsrf();
         $reason = requestString($_POST, 'reason');
         if (mb_strlen($reason) < 5 || mb_strlen($reason) > 500) { throw new HttpException(422, 'Withdrawal reason must contain 5–500 characters.'); }
-        DB::connection()->transaction(function () use ($uid, $reason) {
+        [$reportId, $eventId] = DB::connection()->transaction(function () use ($uid, $reason) {
             $record = LostReport::where('user_id', $uid)->lockForUpdate()->find($this->id());
             if (!$record) { throw new HttpException(404, 'Report not found.'); }
             $record->withdraw();
             $record->withdrawal_reason = $reason;
             $record->save();
-            $record->events()->create(['action' => 'Withdrawn', 'message' => $reason]);
+            $event = $record->events()->create(['action' => 'Withdrawn', 'message' => $reason]);
+            return [$record->id, $event->getKey()];
         });
+        \Shared\NotificationPublisher::send(
+            'lost_reporting', 'lost.withdrawn', 'lost_report', (string) $reportId,
+            (string) $eventId,
+        );
         flash('Report withdrawn. It is retained in My Reports for your records.');
         redirect('reports/show', ['id' => $this->id()]);
     }

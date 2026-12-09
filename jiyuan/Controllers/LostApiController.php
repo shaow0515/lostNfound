@@ -17,6 +17,16 @@ class LostApiController
         exit;
     }
 
+    /** Resolve a match recipient inside Lost Reporting without exposing owner data in its API. */
+    public static function activeReportOwner(string $reportId): ?string
+    {
+        if (!ctype_digit($reportId) || strlen($reportId) > 20) {
+            return null;
+        }
+        return LostReport::query()->whereKey($reportId)->where('status', 'Open')
+            ->lockForUpdate()->value('user_id');
+    }
+
     public function index(): never
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
