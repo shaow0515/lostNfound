@@ -1,0 +1,151 @@
+.tulfms-empty-stage {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.22) 100%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 22px;
+  padding: clamp(42px, 5vw, 58px) clamp(24px, 4vw, 44px);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(15, 32, 48, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  margin: 12px 0 24px;
+}
+
+.tulfms-empty-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #3a546b;
+  margin-bottom: 14px;
+}
+
+.tulfms-empty-rule {
+  width: 44px;
+  height: 1.5px;
+  background: rgba(19, 37, 54, 0.35);
+  margin: 0 auto 20px;
+}
+
+.tulfms-empty-title {
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+  font-weight: 400;
+  color: #102438;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+
+.tulfms-empty-desc {
+  font-size: 14px;
+  color: #3f5569;
+  max-width: 460px;
+  margin: 0 auto 26px;
+  line-height: 1.65;
+}
+
+.tulfms-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tulfms-empty-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #12263a;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 24px rgba(16, 36, 56, 0.2);
+}
+
+.tulfms-empty-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(12px);
+  color: #132536 !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tulfms-empty-paper {
+  background: rgba(255, 252, 244, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 18px 42px rgba(15, 32, 48, 0.1);
+}
+
+.tulfms-empty-paper-inner {
+  border: 1px solid rgba(130, 118, 98, 0.34);
+  border-radius: 11px;
+  padding: 48px 28px;
+  text-align: center;
+}
+
+.tulfms-empty-stage-dark {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 20, 32, 0.34) 100%);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(240, 198, 115, 0.42);
+  border-radius: 20px;
+  padding: 50px 28px;
+  text-align: center;
+  color: #f8f4ec;
+}
+
+.tulfms-empty-stage-dark .tulfms-empty-kicker {
+  color: #f3c46b;
+}
+
+.tulfms-empty-stage-dark .tulfms-empty-rule {
+  background: rgba(243, 196, 107, 0.55);
+}
+
+.tulfms-empty-stage-dark .tulfms-empty-title {
+  color: #faf4e6;
+}
+
+.tulfms-empty-stage-dark .tulfms-empty-desc {
+  color: rgba(235, 228, 214, 0.8);
+}
+
+.tulfms-empty-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e8c475, #f5dc9f);
+  color: #132230 !important;
+  text-decoration: none !important;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tulfms-empty-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8f4ec !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 500;
+}

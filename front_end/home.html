@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TULFMS — TAR UMT Lost &amp; Found Home Page</title>
+  <link rel="icon" type="image/png" href="images/tarumt-logo-transparent.png?v=school-icon">
+  <link rel="stylesheet" href="css/home.css?v=found-item-button">
+  <link rel="stylesheet" href="css/about.css?v=showcase-return">
+</head>
+<body>
+
+  <img id="imgDay" src="images/desk-day.jpg" alt="" style="display:none;">
+
+  <img id="imgDusk" src="images/library-dusk.jpg" alt="" hidden>
+  <img id="imgNight" src="images/library-night.jpg" alt="" hidden>
+
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+  <div class="readability-scrim"></div>
+  <div id="crossingVeil"></div>
+
+  <div class="home-header" id="homeHeader">
+    <header class="navbar">
+      <a class="brand" id="brandHome" href="#top" aria-label="Back to top">
+        <span class="brand-logo-wrap"><img src="images/tarumt-logo-transparent.png?v=school-icon" alt="TAR UMT Logo"></span>
+        <span class="brand-text">
+          <span class="brand-sub">TAR UMT</span>
+          <span class="brand-name">TULFMS</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Module navigation">
+        <a class="nav-btn active" id="homeLink" href="#top" aria-current="page">Home</a>
+        <a class="nav-btn" data-admin-unclaimed-label="Unclaimed" href="../public/found-items">Found items</a>
+        <a class="nav-btn" href="../public/team/index.php?route=reports">Lost reports</a>
+        <a class="nav-btn" data-claims-nav hidden href="../public/claim/claims">Claims item</a>
+        <a class="nav-btn" data-account-link hidden href="../public/team/index.php?route=login">Sign in</a>
+        <noscript><a class="nav-btn" href="../public/team/index.php?route=login">Sign in</a></noscript>
+      </nav>
+
+      <div class="nav-right">
+        <span class="nav-cta" id="homePageLabel">Home</span>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <div class="scroll-track" id="scrollTrack">
+      <div class="stage" id="stage">
+    <div class="hero-wrap">
+      <section class="hero-copy" id="heroCopy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span id="eyebrowText">TAR UMT CAMPUS ARCHIVE</span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Every missing page<br>finds its owner.</h1>
+        <p class="hero-subtitle" id="heroSubtitle">
+          Left a textbook in the library, a calculator in DK A, or a pencil case at the café? Report, match, and reclaim your belongings in one place.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" id="showcaseJumpBtn" aria-controls="archivePanel">Found Item</button>
+          <a class="btn-primary" id="showcaseBrowseLink" data-admin-unclaimed-label="Unclaimed Tracking" href="../public/found-items" hidden>Found Item</a>
+          <button type="button" class="btn-secondary" id="autoPlayBtn">
+            <span class="play-circle" id="playIcon">▶</span>
+            <span id="autoPlayLabel">Auto scroll tour</span>
+          </button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-val" id="statFoundCount">—</span>
+            <span class="stat-label">Items Logged</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-val" id="statMatchedCount">—</span>
+            <span class="stat-label">Ready to Claim</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="archive-panel showcase-panel" id="archivePanel" aria-label="Found Items 3D Showcase">
+        <div class="showcase-head">
+          <div class="showcase-title-group">
+            <div class="archive-title">Found Items</div>
+            <span class="archive-count" id="archiveCountBadge">—</span>
+          </div>
+
+          <div class="mode-toggle" id="showcaseModeToggle" role="group" aria-label="3D carousel display mode">
+            <button type="button" class="mode-btn active" data-mode="coverflow" aria-pressed="true">Cover Flow</button>
+            <button type="button" class="mode-btn" data-mode="orbital" aria-pressed="false">3D Ring</button>
+          </div>
+        </div>
+
+        <div class="carousel-stage" id="carouselStage" data-mode="coverflow" tabindex="0" aria-label="Drag to rotate 3D found items">
+          <svg class="orbital-rings" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <ellipse class="orbit-ring orbit-outer" cx="280" cy="166" rx="262" ry="96" />
+            <ellipse class="orbit-ring orbit-mid" cx="280" cy="166" rx="208" ry="74" />
+            <ellipse class="orbit-ring orbit-inner" cx="280" cy="166" rx="152" ry="52" />
+          </svg>
+
+          <div class="carousel-scene" id="carouselScene">
+            <div class="carousel-track" id="carouselTrack"></div>
+          </div>
+        </div>
+
+        <div class="showcase-footer">
+          <div class="showcase-active-info">
+            <div class="showcase-active-name" id="showcaseActiveName">Loading found items…</div>
+            <div class="showcase-active-meta" id="showcaseActiveMeta">Drag to rotate · Click front card to open</div>
+          </div>
+          <div class="showcase-footer-right">
+            <span class="showcase-index" id="showcaseIndex">—</span>
+            <a class="showcase-browse-link" id="showcaseOpenLink" href="../public/found-items">Open item ↗</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="bottom-hud">
+      <div class="scroll-hud">
+        <div class="scroll-meta">
+          <span id="scrollHintText">SCROLL TO OPEN ARCHIVE</span>
+          <span class="depth-badge" id="depthBadge">MORNING DESK</span>
+        </div>
+        <div class="scroll-bar-bg">
+          <div class="scroll-bar-fill" id="scrollBarFill"></div>
+        </div>
+      </div>
+    </footer>
+      </div>
+    </div>
+
+    <section class="home-about" id="about-us" aria-labelledby="about-title" tabindex="-1">
+      <div class="about-section">
+      <div class="about-intro reveal">
+        <div class="about-kicker">ABOUT US · TAR UMT LOST &amp; FOUND</div>
+        <h2 class="about-h2" id="about-title">Built for a campus where every misplaced belonging still matters.</h2>
+        <p class="about-lead">
+          A campus Lost and Found service is more than a storage shelf for forgotten items—it is a quiet promise of trust across a university community. Whether it is a textbook filled with semester notes left in a lecture hall, a scientific calculator forgotten after a lab session, or a student ID misplaced near the cafeteria, the TAR UMT Lost and Found Management System (TULFMS) turns uncertainty into a clear, traceable path back to the rightful owner.
+        </p>
+      </div>
+
+      <article class="story-row reveal">
+        <div class="story-media">
+          <img src="images/about-1.jpg" alt="TAR UMT campus study hall with textbooks and notebook">
+        </div>
+        <div class="story-body">
+          <div class="story-step">01 · WHY LOST &amp; FOUND MATTERS</div>
+          <h3 class="story-title">From scattered noticeboards to one accountable campus record.</h3>
+          <p class="story-p">
+            Across busy lecture blocks, libraries, sports complexes, and study corners, everyday belongings are unintentionally left behind every single day. Traditionally, students had to walk from counter to counter or scroll through fragmented chat groups hoping someone had picked up their item.
+          </p>
+          <p class="story-p">
+            TULFMS replaces that guesswork with a structured campus archive. Students who lose an item can submit a detailed lost report within seconds, while staff and finders can catalogue recovered items with location, date, category, and retention tracking so nothing is overlooked or misfiled.
+          </p>
+        </div>
+      </article>
+
+      <article class="story-row reverse reveal">
+        <div class="story-media">
+          <img src="images/about-2.jpg" alt="University lost and found custody counter bathed in warm desk lamp light">
+        </div>
+        <div class="story-body">
+          <div class="story-step">02 · ABOUT TAR UMT &amp; DSA CUSTODY</div>
+          <h3 class="story-title">Rooted in TAR UMT’s “Beyond Education” campus spirit since 1969.</h3>
+          <p class="story-p">
+            Established in 1969 as TAR College and now Tunku Abdul Rahman University of Management and Technology (TAR UMT), the university serves a vibrant community of over 38,000 students across its Kuala Lumpur Main Campus in Setapak and branch campuses in Penang, Perak, Johor, Pahang, and Sabah. Guided by its “Beyond Education” philosophy, TAR UMT nurtures not only academic excellence, but also a caring and responsible campus environment.
+          </p>
+          <p class="story-p">
+            Within the Kuala Lumpur Main Campus, the Department of Student Affairs (DSA) oversees the official Lost &amp; Found custody desk. Every item turned in on campus is logged, safeguarded under transparent retention timelines, and matched carefully against student reports before release.
+          </p>
+        </div>
+      </article>
+
+      <article class="story-row reveal">
+        <div class="story-media">
+          <img src="images/about-3.jpg" alt="Returned leather notebook, fountain pen and campus lanyard by a sunlit window">
+        </div>
+        <div class="story-body">
+          <div class="story-step">03 · VERIFIED HANDOVER &amp; REUNION</div>
+          <h3 class="story-title">Four integrated modules working together until handover.</h3>
+          <p class="story-p">
+            TULFMS connects four dedicated campus workflows into a seamless journey: Account &amp; Notification alerts keep students informed automatically, Lost Item Reporting captures every detail of what went missing, Found Item Management tracks custody and retention deadlines, and Ownership Claim Verification ensures items are returned only to verified owners with scheduled counter appointments.
+          </p>
+          <p class="story-p">
+            Once a claim is approved, students receive their pickup schedule and simply present their TAR UMT Student ID at the Department of Student Affairs counter to complete the verified handover.
+          </p>
+        </div>
+      </article>
+
+      <div class="info-strip reveal">
+        <div class="info-glass-box">
+          <div class="info-glass-lbl">DSA LOST &amp; FOUND COUNTER</div>
+          <div class="info-glass-val">A005, Ground Floor, Bangunan Tan Sri Khaw Kai Boh (Block A), TAR UMT Kuala Lumpur Main Campus, Jalan Genting Kelang, 53300 Kuala Lumpur.</div>
+        </div>
+        <div class="info-glass-box">
+          <div class="info-glass-lbl">ENQUIRIES &amp; CONTACT</div>
+          <div class="info-glass-val">Department of Student Affairs (DSA)<br>Tel: 03-4145 0123 (Ext. 7764 / 7770)<br>Email: dsa@tarc.edu.my</div>
+        </div>
+        <div class="info-glass-box">
+          <div class="info-glass-lbl">CAMPUS SERVICE HOURS</div>
+          <div class="info-glass-val">Monday – Friday · 8:30 AM – 5:30 PM<br>Bring your TAR UMT Student ID card when collecting an approved ownership claim.</div>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/home.js?v=found-item-button"></script>
+  <script src="js/account-nav.js?v=admin-unclaimed-nav" defer></script>
+  <script>
+    (function () {
+      const items = document.querySelectorAll("#about-us .reveal");
+      if (!("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("in-view"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.12) {
+            entry.target.classList.add("in-view");
+          } else if (entry.boundingClientRect.top > 0) {
+            entry.target.classList.remove("in-view");
+          }
+        });
+      }, { threshold: 0.12 });
+      items.forEach((el) => io.observe(el));
+    })();
+  </script>
+</body>
+</html>

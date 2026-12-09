@@ -1,0 +1,9 @@
+.tulfms-upload-image-wrap { position:relative; line-height:0; }
+.tulfms-upload-image-wrap img { display:block; }
+.tulfms-upload-remove, .tulfms-remove-photo { position:absolute; z-index:3; top:2px; right:3px; display:grid; place-items:center; width:40px; height:40px; padding:0; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:#d51f26 !important; text-shadow:0 1px 2px #fff, 0 0 4px #fff; font:700 36px/1 Arial,sans-serif; cursor:pointer; }
+.tulfms-upload-remove:hover, .tulfms-remove-photo:hover { color:#a70008 !important; transform:scale(1.1); }
+.tulfms-upload-remove:focus-visible, .tulfms-remove-photo:focus-visible { outline:2px solid #a70008; outline-offset:1px; }
+.tulfms-existing-image.is-marked-for-removal img { opacity:.4; }
+.tulfms-existing-image.is-marked-for-removal::after { content:'Marked for removal'; position:absolute; bottom:4px; left:4px; padding:3px 5px; border-radius:4px; background:#fff; color:#972222; font:600 11px/1.2 sans-serif; }
+.file-list > span { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.tulfms-upload-remove.tulfms-file-remove { position:static; flex:none; width:32px; height:32px; font-size:29px; text-shadow:none; }
