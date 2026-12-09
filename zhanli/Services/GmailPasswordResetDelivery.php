@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Services;
 
+use Shared\Settings;
+
 class GmailPasswordResetDelivery
 {
     private const HOST = 'smtp.gmail.com';
@@ -29,10 +31,9 @@ class GmailPasswordResetDelivery
     {
         if (PasswordResetConfiguration::deliveryMode() !== 'gmail') { return null; }
         if ($transport === null && !extension_loaded('openssl')) { return null; }
-        $address = getenv('TULFMS_GMAIL_ADDRESS');
-        $password = getenv('TULFMS_GMAIL_APP_PASSWORD');
-        $baseUrl = getenv('TULFMS_PASSWORD_RESET_BASE_URL');
-        if (!is_string($address) || !is_string($password) || !is_string($baseUrl)) { return null; }
+        $address = Settings::get('TULFMS_GMAIL_ADDRESS');
+        $password = Settings::get('TULFMS_GMAIL_APP_PASSWORD');
+        $baseUrl = Settings::get('TULFMS_PASSWORD_RESET_BASE_URL');
         try {
             return new self($address, $password, $baseUrl, $transport ?? new GmailSmtpTransport());
         } catch (\Throwable) {

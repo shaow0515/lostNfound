@@ -6,12 +6,13 @@ use Illuminate\Database\Capsule\Manager as DB;
 
 class PasswordResetService
 {
-    /** Delivery is injected only by trusted server-side callers; never returns a token to a browser. */
-    public function request(string $email, string $ip, string $secret, ?callable $deliver): void
+    /** Returns the IP rate limit's remaining seconds when it blocks a request. */
+    public function request(string $email, string $ip, string $secret, ?callable $deliver): ?int
     {
         $email = mb_strtolower(trim($email));
-        if (!(new PasswordResetThrottleService())->allow($email, $ip, $secret)) { return; }
-        if ($deliver === null || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) { return; }
+        $rateLimit = (new PasswordResetThrottleService())->checkRequest($email, $ip, $secret);
+        if (!$rateLimit['allowed']) { return $rateLimit['retry_after']; }
+        if ($deliver === null || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) { return null; }
         $token = bin2hex(random_bytes(32));
         DB::connection()->transaction(function () use ($email, $token, $deliver): void {
             $user = User::where('email', $email)->lockForUpdate()->first();
@@ -21,6 +22,7 @@ class PasswordResetService
             DB::connection()->table('password_reset_tokens')->where('user_id', $user->user_id)->whereNull('used_at')->update(['used_at' => date('Y-m-d H:i:s')]);
             DB::connection()->table('password_reset_tokens')->insert(['user_id' => $user->user_id, 'token_hash' => hash('sha256', $token), 'created_at' => date('Y-m-d H:i:s'), 'expires_at' => date('Y-m-d H:i:s', time() + 1800)]);
         });
+        return null;
     }
 
     public function redeem(string $token, string $passwordHash): bool

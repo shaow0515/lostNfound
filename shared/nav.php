@@ -46,8 +46,9 @@ final class Navigation
         $pageTheme = $profilePage ? 'profile' : $active;
         $bodyClass = 'tulfms-shell tulfms-page-' . $pageTheme . ($isDark ? ' tulfms-dark' : '');
 
-        $publicBase = rtrim(Settings::publicUrl(''), '/');
-        $rootBase = preg_replace('#/public$#', '', $publicBase) ?: $publicBase;
+        // Shared assets must load from the current origin under the page's CSP.
+        $publicBase = rtrim((string) parse_url(Settings::publicUrl(), PHP_URL_PATH), '/');
+        $rootBase = preg_replace('#/public$#', '', $publicBase);
         $homeUrl = $rootBase . '/front_end/home.html';
         $logoUrl = $rootBase . '/front_end/images/tarumt-logo-transparent.png?v=school-icon';
         $sharedCssUrl = $rootBase . '/front_end/css/shared-ui.css?v=lost-report-pagination-10';

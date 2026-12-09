@@ -12,6 +12,7 @@ class PasswordResetController
     public function forgot(): void
     {
         $submitted = false;
+        $retryAfter = null;
         $delivery = PasswordResetDeliveryFactory::fromEnvironment((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
         $secret = PasswordResetConfiguration::throttleSecret();
         $deliveryAvailable = $delivery !== null && strlen($secret) >= 32;
@@ -19,12 +20,24 @@ class PasswordResetController
             verifyCsrf();
             $email = is_string($_POST['email'] ?? null) ? mb_substr(trim($_POST['email']), 0, 254) : '';
             if ($deliveryAvailable) {
-                try { (new PasswordResetService())->request($email, (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $secret, $delivery); }
-                catch (\Throwable) { /* Generic response; do not log delivery data. */ }
+                try {
+                    $retryAfter = (new PasswordResetService())->request(
+                        $email,
+                        (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                        $secret,
+                        $delivery,
+                    );
+                } catch (\Throwable) {
+                    error_log('TULFMS password reset request failed.');
+                }
+                if ($retryAfter !== null) {
+                    http_response_code(429);
+                    header('Retry-After: ' . $retryAfter);
+                }
+                $submitted = true;
             }
-            $submitted = true;
         }
-        view('users/forgot-password', compact('submitted', 'deliveryAvailable'));
+        view('users/forgot-password', compact('submitted', 'deliveryAvailable', 'retryAfter'));
     }
 
     public function reset(): void

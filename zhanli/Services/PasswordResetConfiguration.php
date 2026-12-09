@@ -2,12 +2,14 @@
 declare(strict_types=1);
 namespace App\Services;
 
+use Shared\Settings;
+
 class PasswordResetConfiguration
 {
     public static function deliveryMode(): string
     {
-        $mode = getenv('TULFMS_PASSWORD_RESET_DELIVERY');
-        return !is_string($mode) || trim($mode) === '' ? 'mailpit' : strtolower(trim($mode));
+        $mode = strtolower(trim(Settings::get('TULFMS_PASSWORD_RESET_DELIVERY')));
+        return $mode === '' ? 'mailpit' : $mode;
     }
 
     public static function throttleSecret(): string
