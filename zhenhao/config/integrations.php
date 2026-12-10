@@ -13,21 +13,19 @@ declare(strict_types=1);
 $apiKey = env('API_KEY');
 
 return [
-    'api_key' => is_string($apiKey) && preg_match('/^[\x21-\x7e]{32,512}$/D', $apiKey)
-        ? $apiKey
-        : '',
+    'api_key' => is_string($apiKey) && preg_match('/^[\x21-\x7e]{32,512}$/D', $apiKey) ? $apiKey : '',
     'allowed_modules' => array_values(array_filter(array_map(
         'trim',
         explode(',', (string) env('API_ALLOWED_MODULES', 'module1,module2,module3,module4,postman'))
     ))),
-    'mode' => env('INTEGRATION_MODE', 'auto'),
+    'mode' => 'http',
     'timeout' => (int) env('INTEGRATION_TIMEOUT', 3),
     'found_item' => [
-        'base_url' => env('FOUND_ITEM_API_BASE_URL', 'http://127.0.0.1:8001'),
-        'path' => env('FOUND_ITEM_API_PATH', '/api/mock/found-items/{id}'),
+        'base_url' => env('FOUND_ITEM_API_BASE_URL', \Shared\Settings::publicUrl()),
+        'path' => env('FOUND_ITEM_API_PATH', '/api/team/found-items/{id}'),
     ],
     'notification' => [
-        'base_url' => env('NOTIFICATION_API_BASE_URL', 'http://127.0.0.1:8001'),
-        'path' => env('NOTIFICATION_API_PATH', '/api/mock/notifications'),
+        'base_url' => env('NOTIFICATION_API_BASE_URL', \Shared\Settings::publicUrl()),
+        'path' => env('NOTIFICATION_API_PATH', '/api/team/notifications'),
     ],
 ];
