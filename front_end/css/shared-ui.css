@@ -2110,17 +2110,17 @@ body.tulfms-page-profile main.main {
 }
 
 @media (max-width: 720px) {
-  body:is(.tulfms-page-profile, .tulfms-page-lost) {
+  body:is(.tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) {
     padding-top: 0 !important;
   }
-  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost) .tulfms-header-wrap {
+  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) .tulfms-header-wrap {
     position: relative;
   }
-  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost) .tulfms-navbar {
+  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) .tulfms-navbar {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 6px;
   }
-  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost) .tulfms-nav-links {
+  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) .tulfms-nav-links {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: start;
