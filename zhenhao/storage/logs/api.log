@@ -1,6 +1,0 @@
-[2026-12-10 14:39:40] API GET /api/v1/claims/{reference}/status -> 200 | ip=::1 user=- | {"requestID":"layout-check-782b0f1b92","module":"module4"}
-[2026-12-10 14:39:40] API GET /api/v1/claims/{reference}/verification -> 200 | ip=::1 user=- | {"requestID":"layout-check-782b0f1b92","module":"module4"}
-[2026-12-10 14:54:09] API GET /api/v1/claims/{reference}/status -> 200 | ip=::1 user=- | {"requestID":"layout-check-aeee064006","module":"module4"}
-[2026-12-10 14:54:09] API GET /api/v1/claims/{reference}/verification -> 200 | ip=::1 user=- | {"requestID":"layout-check-aeee064006","module":"module4"}
-[2026-12-10 19:56:36] API GET /api/v1/claims/{reference}/status -> 200 | ip=::1 user=- | {"requestID":"layout-check-ef06526bda","module":"module4"}
-[2026-12-10 19:56:36] API GET /api/v1/claims/{reference}/verification -> 200 | ip=::1 user=- | {"requestID":"layout-check-ef06526bda","module":"module4"}
