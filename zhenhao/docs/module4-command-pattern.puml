@@ -1,0 +1,85 @@
+@startuml
+' Author: Liew Zheng Hao
+title Module 4 - Ownership Claim Verification and Handover (Command pattern)
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface ClaimCommand <<Command>> {
+  +name(): string
+  +canExecute(): bool
+  +execute(): CollectionArrangement|Handover|null
+}
+abstract class AbstractClaimCommand {
+  #workflow: ClaimWorkflow
+  +canExecute(): bool
+  #allowedStatuses(): array
+  #assertExecutable(): void
+}
+class ClaimCommandInvoker <<Invoker>> {
+  +execute(command: ClaimCommand): CollectionArrangement|Handover|null
+}
+class BeginReviewCommand <<ConcreteCommand>>
+class ApproveClaimCommand <<ConcreteCommand>>
+class RejectClaimCommand <<ConcreteCommand>>
+class ArrangeCollectionCommand <<ConcreteCommand>>
+class ConfirmHandoverCommand <<ConcreteCommand>>
+class ClaimWorkflow <<Client, Receiver>> {
+  -claim: OwnershipClaim
+  -actor: User
+  -invoker: ClaimCommandInvoker
+  +allowedActions(): array
+  +can(action: string): bool
+  +beginReview(remarks: ?string): void
+  +approve(remarks: string): void
+  +reject(remarks: string): void
+  +arrangeCollection(data: array): CollectionArrangement
+  +confirmHandover(data: array): Handover
+  +transitionTo(status: string, attributes: array, remarks: ?string, notificationTitle: string, notificationMessage: string, foundItemStatus: ?string): void
+}
+class AdminClaimController
+class OwnershipClaim
+class ClaimStatusHistory
+class FoundItem
+class ClaimNotifier
+
+ClaimCommand <|.. AbstractClaimCommand
+AbstractClaimCommand <|-- BeginReviewCommand
+AbstractClaimCommand <|-- ApproveClaimCommand
+AbstractClaimCommand <|-- RejectClaimCommand
+AbstractClaimCommand <|-- ArrangeCollectionCommand
+AbstractClaimCommand <|-- ConfirmHandoverCommand
+AbstractClaimCommand --> "1" ClaimWorkflow : receiver
+ClaimCommandInvoker ..> ClaimCommand : invokes execute()
+ClaimWorkflow *-- "1" ClaimCommandInvoker
+ClaimWorkflow ..> ClaimCommand : constructs requests with input
+AdminClaimController ..> ClaimWorkflow : requests actions
+ClaimWorkflow --> "1" OwnershipClaim
+ClaimWorkflow ..> ClaimStatusHistory : writes audit history
+ClaimWorkflow ..> FoundItem : updates local item status
+ClaimWorkflow ..> ClaimNotifier : requests notifications
+
+note bottom of ClaimCommand
+  Each command captures the receiver and action input.
+  Command selection is based on the requested operation;
+  persisted status is a precondition, not a polymorphic state object.
+  Approval/rejection share one implementation across submitted and under_review.
+end note
+
+note bottom of ClaimWorkflow
+  The existing MVC controllers and views keep their public workflow API.
+  The receiver centralizes persistence, audit history and notifications.
+  Commands preserve admin access, no self-review, validation and transactions.
+  Commands execute immediately; undo, queues and retries are not implemented.
+end note
+
+legend left
+  Report section 4: each member must use a different design pattern;
+  MVC and Singleton do not count as the selected pattern.
+  Existing code: Module 1 has a password-reset delivery factory;
+  Module 2 uses State; Module 3 uses Strategy; Module 4 now uses Command.
+
+  Command fits Module 4's explicit administrator requests. Each action
+  owns its input and rules, while the invoker depends on one interface.
+  A new action can be added without adding methods to every status class.
+endlegend
+@enduml
