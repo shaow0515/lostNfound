@@ -4,6 +4,7 @@
 namespace App\Services;
 
 use App\Models\FoundItem;
+use App\Policies\FoundItemPolicy;
 use App\Repositories\FoundItemRepository;
 use Carbon\CarbonImmutable;
 use App\Support\Photos;
@@ -66,6 +67,7 @@ class FoundItemService
                 }
             }
             $context = $this->reportContexts[$report];
+            $item['linked_report_status'] = $context['status'] ?? null;
             $item['linked_claimant_id'] = (string) ($context['claimantId'] ?? '');
             $item['linked_rejected'] = in_array((string) $item['id'], $context['dismissed'] ?? [], true);
             $item['private_match'] = empty($item['public_release']) && !in_array((string) $item['id'], $context['dismissed'] ?? [], true);
@@ -375,6 +377,11 @@ class FoundItemService
             $item = $this->repository->update($id, $version, function (
                 array $item,
             ) use ($data, $newPhotos, $kept, $actor) {
+                abort_unless(
+                    (new FoundItemPolicy())->edit($actor, $item),
+                    403,
+                    'Only the finder before campus receipt or a campus administrator can update this item.',
+                );
                 abort_unless(
                     in_array($item['status'], ['available', 'pending_intake'], true),
                     409,

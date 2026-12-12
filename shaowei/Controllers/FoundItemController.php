@@ -173,27 +173,35 @@ class FoundItemController
     public function show(Request $request, string $id)
     {
         $item = $this->items->find($id);
+        $actor = $request->attributes->get('module_actor');
+        $admin = $this->policy->administer($actor);
         abort_if($item['status'] === 'archived' && empty($item['withdrawn'])
-            && !$this->policy->administer($request->attributes->get('module_actor')), 404);
-        $canManage = $this->policy->manage($request->attributes->get('module_actor'), $item);
-        $linkedOwner = empty($item['linked_rejected']) && (string) ($item['linked_claimant_id'] ?? '') === (string) $request->attributes->get('module_actor')['id'];
+            && !$admin, 404);
+        $canManage = $this->policy->manage($actor, $item);
+        $ownsLinkedReport = (string) ($item['linked_claimant_id'] ?? '') === (string) $actor['id'];
+        $linkedOwner = $ownsLinkedReport && empty($item['linked_rejected']);
         abort_if((!empty($item['withdrawn']) || !empty($item['private_match']) || $item['status'] === 'pending_intake') && !$canManage && !$linkedOwner, 404);
-        $canAmend = $this->policy->amend($request->attributes->get('module_actor'), $item);
-        $ownClaim = $this->items->claimFor((string) $item['id'], (string) $request->attributes->get('module_actor')['id']);
-        $completedClaim = $this->policy->administer($request->attributes->get('module_actor')) && $item['status'] === 'claimed'
+        $reportStatus = $item['linked_report_status'] ?? null;
+        $linkedReportUrl = $reportStatus !== null && ($reportStatus === 'Open' || $ownsLinkedReport || $admin)
+            ? Settings::teamUrl('reports/show', ['id' => $item['lost_report_id']])
+            : null;
+        $canAmend = $this->policy->amend($actor, $item);
+        $canEdit = $this->policy->edit($actor, $item);
+        $ownClaim = $this->items->claimFor((string) $item['id'], (string) $actor['id']);
+        $completedClaim = $admin && $item['status'] === 'claimed'
             ? $this->items->completedClaimFor((string) $item['id']) : null;
-        return view('found-items.show', compact('item', 'canManage', 'canAmend', 'linkedOwner', 'ownClaim', 'completedClaim'));
+        return view('found-items.show', compact('item', 'canManage', 'canAmend', 'canEdit', 'linkedOwner', 'linkedReportUrl', 'ownClaim', 'completedClaim'));
     }
     public function edit(Request $request, string $id)
     {
         $item = $this->items->find($id);
         abort_unless(
-            $this->policy->amend(
+            $this->policy->edit(
                 $request->attributes->get('module_actor'),
                 $item,
             ),
             403,
-            'Only the finder awaiting receipt or a campus administrator can update this item.',
+            'Only the finder before campus receipt or a campus administrator can update this item.',
         );
         abort_unless(
             in_array($item['status'], ['available', 'pending_intake'], true),
@@ -206,12 +214,12 @@ class FoundItemController
     {
         $item = $this->items->find($id);
         abort_unless(
-            $this->policy->amend(
+            $this->policy->edit(
                 $request->attributes->get('module_actor'),
                 $item,
             ),
             403,
-            'Only the finder awaiting receipt or a campus administrator can update this item.',
+            'Only the finder before campus receipt or a campus administrator can update this item.',
         );
         $savedFoundDate = $item['found_date'];
         if ($savedFoundDate < \Shared\DateWindow::earliest()->format('Y-m-d') && !$request->filled('found_date')) {

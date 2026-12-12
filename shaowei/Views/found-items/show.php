@@ -29,8 +29,8 @@ if ($list === 'mine' || $list === 'intake') {
     $backUrl = route($list === 'mine' ? 'found.mine' : 'found.intake', [], $backFilters);
     $backLabel = $list === 'mine' ? 'Back to my registered items' : 'Back to campus intake';
 }
-if (!empty($item['lost_report_id']) && ($list === 'report' || (!empty($linkedOwner) && ($listQuery['status'] ?? '') !== 'claimed'))) {
-    $backUrl = \Shared\Settings::teamUrl('reports/show', ['id' => $item['lost_report_id']]);
+if ($linkedReportUrl !== null && ($list === 'report' || (!empty($linkedOwner) && ($listQuery['status'] ?? '') !== 'claimed'))) {
+    $backUrl = $linkedReportUrl;
     $backLabel = $actor['role'] === 'admin' ? 'Back to lost report' : 'Back to my lost report';
 }
 $claimOriginQuery = '?from=' . ($list === 'report' ? 'found-report' : (($listQuery['status'] ?? '') === 'claimed' ? 'claimed' : 'found-item'));
@@ -61,7 +61,7 @@ $canClaim = \Shared\Settings::enabled()
       <p class="tulfms-detail-sub">Found <?= escape(\Carbon\Carbon::parse($item['found_date'])->format('d M Y')) ?> at <?= escape($item['location']) ?></p>
     </div>
     <div class="tulfms-detail-actions">
-      <?php if ($canAmend && ($pending || $item['status'] === 'available')): ?>
+      <?php if ($canEdit && ($pending || $item['status'] === 'available')): ?>
         <a class="tulfms-back-glass" href="<?= escape(route('found.edit', $item['id'], $listQuery)) ?>">Edit item</a>
       <?php endif; ?>
       <?php if ($item['status'] === 'available' && empty($linkedOwner) && $ownClaim === null): ?>
@@ -81,8 +81,8 @@ $canClaim = \Shared\Settings::enabled()
           <div class="tulfms-kv-row"><dt><?= $pending ? 'Planned drop-off' : 'Stored at' ?></dt><dd><?= escape($item['storage_location']) ?></dd></div>
           <?php if ($canManage): ?>
             <div class="tulfms-kv-row"><dt>Record number</dt><dd>#<?= escape($item['id']) ?></dd></div>
-            <?php if (!empty($item['lost_report_id'])): ?>
-              <div class="tulfms-kv-row"><dt>Linked lost report</dt><dd><a href="<?= escape(\Shared\Settings::teamUrl('reports/show', ['id' => $item['lost_report_id']])) ?>">Report #<?= escape($item['lost_report_id']) ?></a></dd></div>
+            <?php if ($linkedReportUrl !== null): ?>
+              <div class="tulfms-kv-row"><dt>Linked lost report</dt><dd><a href="<?= escape($linkedReportUrl) ?>">Report #<?= escape($item['lost_report_id']) ?></a></dd></div>
             <?php endif; ?>
           <?php endif; ?>
         </dl>
@@ -98,7 +98,7 @@ $canClaim = \Shared\Settings::enabled()
           </div>
         <?php else: ?>
           <p class="tulfms-card-muted">No photographs attached for this record.</p>
-          <?php if ($canAmend && ($pending || $item['status'] === 'available')): ?>
+          <?php if ($canEdit && ($pending || $item['status'] === 'available')): ?>
             <a class="tulfms-back-glass" style="margin-top:12px;" href="<?= escape(route('found.edit', $item['id'], $listQuery)) ?>">Add a photograph</a>
           <?php endif; ?>
         <?php endif; ?>
