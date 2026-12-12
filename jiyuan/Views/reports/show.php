@@ -171,9 +171,6 @@ try {
             <?php endif; ?>
             <?php foreach ($linkedItems as $linkedItem): ?>
               <div class="lrd-side-sub">
-                <?php if (!empty($linkedItem['photo'])): ?>
-                  <img class="lrd-linked-photo" src="<?= esc(url('reports/found-photo', ['id' => $report->id, 'found_id' => $linkedItem['id'], 'photo' => $linkedItem['photo']])) ?>" alt="<?= esc($linkedItem['name']) ?>">
-                <?php endif; ?>
                 <strong><?= esc($linkedItem['name']) ?></strong>
                 <p><?= esc($linkedItem['description']) ?></p>
                 <p><?= esc($linkedItem['category']) ?> · <?= esc($linkedItem['location']) ?> · <?= esc($linkedItem['found_date']) ?></p>
