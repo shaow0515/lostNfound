@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei.
 
 declare(strict_types=1);
 
@@ -39,10 +40,12 @@ final class MySqlFoundItemRepository implements FoundItemRepository
                 'description' => (string) $record->description,
                 'location' => (string) $record->found_location,
                 'found_date' => $date,
-                'status' =>
-                    $record->status === 'unclaimed'
-                        ? 'available'
-                        : $record->status,
+                'status' => match (true) {
+                    $record->status === 'unclaimed' => 'available',
+                    $record->status === 'archived' && !empty($payload['campus_receipt_pending']) && empty($payload['withdrawn'])
+                        => 'pending_intake',
+                    default => $record->status,
+                },
                 'created_at' => $record->created_at->toIso8601String(),
                 'updated_at' => $record->updated_at->toIso8601String(),
             ],
@@ -57,10 +60,12 @@ final class MySqlFoundItemRepository implements FoundItemRepository
             'category' => $item['category'],
             'found_location' => $item['location'],
             'found_date' => $item['found_date'],
-            'status' =>
-                $item['status'] === 'available'
-                    ? 'unclaimed'
-                    : $item['status'],
+            // Pending intake uses the existing non-claimable database state until receipt.
+            'status' => match ($item['status']) {
+                'available' => 'unclaimed',
+                'pending_intake' => 'archived',
+                default => $item['status'],
+            },
         ];
     }
 
@@ -127,6 +132,14 @@ final class MySqlFoundItemRepository implements FoundItemRepository
                     'Reload the record before saving.',
                 );
                 $next = $change($item);
+                if (empty($item['withdrawn']) && !empty($next['withdrawn'])) {
+                    // The claim workflow locks this same found item before saving a claim.
+                    $activeClaim = $record->getConnection()->table('ownership_claims')
+                        ->where('found_item_id', $record->id)
+                        ->whereIn('status', ['submitted', 'under_review', 'approved', 'collection_arranged'])
+                        ->exists();
+                    abort_if($activeClaim, 409, 'Resolve the active ownership claim before withdrawing this item.');
+                }
                 $next['version'] = $version + 1;
                 $record->fill($this->fields($next))->save();
                 $details = FoundRecordDetails::updateOrCreate(

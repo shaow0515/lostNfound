@@ -27,6 +27,19 @@
     form.addEventListener('input', updatePreview);
     form.addEventListener('change', updatePreview);
     updatePreview();
+
+    if (fields.submission_key) {
+      const submitButton = form.querySelector('button[type="submit"]');
+      form.addEventListener('submit', event => {
+        if (event.defaultPrevented) return;
+        if (submitButton.disabled) {
+          event.preventDefault();
+          return;
+        }
+        submitButton.disabled = true;
+      });
+      window.addEventListener('pageshow', () => { submitButton.disabled = false; });
+    }
   }
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

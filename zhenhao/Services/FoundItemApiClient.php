@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -79,6 +80,7 @@ class FoundItemApiClient
                 'Accept: application/json',
                 'X-API-Key: ' . $this->apiKey,
                 'X-Module: module4',
+                'X-Claimant-Id: ' . (string) \App\Core\Auth::id(),
             ],
         ]);
 

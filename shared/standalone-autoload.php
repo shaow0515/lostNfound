@@ -40,5 +40,6 @@ foreach (require $vendor . '/composer/autoload_files.php' as $file) {
     }
 }
 require_once __DIR__ . '/Settings.php';
+require_once __DIR__ . '/DateWindow.php';
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/Identity.php';

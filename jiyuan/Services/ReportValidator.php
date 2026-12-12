@@ -1,13 +1,16 @@
 <?php
+// Module owner: Yang Ji Yuan.
 // Generated educational scaffold. Contributor: ChatGPT; student author to review.
 declare(strict_types=1);
 namespace App\Services;
+
+use Shared\DateWindow;
 
 class ReportValidator
 {
     public const CATEGORIES = ['Electronics', 'Wallet & Cards', 'Keys', 'Bags', 'Books & Stationery', 'Clothing', 'Other'];
 
-    public function validate(array $input): array
+    public function validate(array $input, ?string $savedLostDate = null): array
     {
         $data = [];
         $errors = [];
@@ -23,9 +26,11 @@ class ReportValidator
         if (!in_array($data['category'], self::CATEGORIES, true)) {
             $errors['category'] = 'Choose a valid item category.';
         }
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $data['lost_date']);
-        if (!$date || $date->format('Y-m-d') !== $data['lost_date'] || $data['lost_date'] > date('Y-m-d') || $data['lost_date'] < '2000-01-01') {
-            $errors['lost_date'] = 'Enter a valid date between 1 January 2000 and today.';
+        if ($savedLostDate !== null && $savedLostDate < DateWindow::earliest()->format('Y-m-d') && $data['lost_date'] === '') {
+            $data['lost_date'] = $savedLostDate;
+        }
+        if ($data['lost_date'] !== $savedLostDate && !DateWindow::containsRecentDate($data['lost_date'])) {
+            $errors['lost_date'] = 'Choose a lost date within the last ' . DateWindow::DAYS . ' days.';
         }
         return [$data, $errors];
     }

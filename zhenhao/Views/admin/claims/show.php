@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Administrator claim verification workspace.
@@ -50,6 +51,9 @@
 
                 <h4 class="section-title">Proof of ownership</h4>
                 <p><?= nl2br(e($claim->proof_details)) ?></p>
+                <?php if (preg_match('/^Claim submitted from original Lost Report #([1-9][0-9]*)\./', (string) $claim->proof_details, $sourceReport)): ?>
+                    <a class="btn btn-secondary" href="<?= e(\Shared\Settings::teamUrl('reports/show', ['id' => $sourceReport[1]])) ?>">View original report and photograph</a>
+                <?php endif; ?>
             </div>
         </section>
 
@@ -166,13 +170,13 @@
                 <?php endif; ?>
 
                 <?php if ($canReview && ($workflow->can('approve') || $workflow->can('reject'))): ?>
-                    <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/decision')) ?>" class="form" data-confirm-form>
+                    <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/decision')) ?>" class="form" novalidate data-inline-validation data-confirm-form>
                         <?= csrf_field() ?>
                         <div class="form-group">
                             <label class="label" for="remarks">Verification remarks <span class="required">*</span></label>
-                            <textarea class="textarea <?= error_for('remarks') ? 'input-error' : '' ?>" id="remarks" name="remarks" rows="4" maxlength="1000" required
+                            <textarea class="textarea <?= error_for('remarks') ? 'input-error' : '' ?>" id="remarks" name="remarks" rows="4" minlength="5" maxlength="1000" required aria-describedby="remarks-hint"
                                       placeholder="Record what you checked and why the claim is approved or rejected…"><?= e(old('remarks')) ?></textarea>
-                            <span class="hint">5–1000 characters. These remarks are visible to the claimant.</span>
+                            <span class="hint" id="remarks-hint">5–1000 characters. These remarks are visible to the claimant.</span>
                             <?php if (error_for('remarks')): ?><span class="error-text"><?= e(error_for('remarks')) ?></span><?php endif; ?>
                         </div>
                         <div class="decision-actions">
@@ -194,6 +198,14 @@
                     <a class="btn btn-primary btn-block" href="<?= e(url('/admin/claims/' . $claim->claim_reference . '/handover')) ?>">Record handover</a>
                 <?php endif; ?>
 
+                <?php if ($canReview && $workflow->can('cancel_approval')): ?>
+                    <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/cancel-approval')) ?>" class="form" data-confirm-form>
+                        <?= csrf_field() ?>
+                        <label class="label" for="cancel-reason">Reason for cancelling approval</label>
+                        <textarea class="textarea" id="cancel-reason" name="remarks" required minlength="5" maxlength="1000" rows="3"></textarea>
+                        <button class="btn btn-danger" type="submit" data-confirm="Cancel this approval and release the item?">Cancel approval</button>
+                    </form>
+                <?php endif; ?>
                 <?php if ($claim->isTerminal()): ?>
                     <p class="note small">This claim is in a terminal state. No further verification actions are available.</p>
                 <?php endif; ?>

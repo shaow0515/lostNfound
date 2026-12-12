@@ -14,8 +14,8 @@ class PasswordResetConfiguration
 
     public static function throttleSecret(): string
     {
-        $environment = getenv('TULFMS_PASSWORD_RESET_THROTTLE_SECRET');
-        if (is_string($environment) && $environment !== '') { return $environment; }
+        $secret = Settings::get('TULFMS_PASSWORD_RESET_THROTTLE_SECRET');
+        if ($secret !== '') { return $secret; }
         $configured = config('password_reset.throttle_secret');
         return is_string($configured) ? $configured : '';
     }

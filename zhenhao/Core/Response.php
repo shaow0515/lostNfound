@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -112,7 +113,7 @@ class Response
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'geolocation=(), microphone=(), camera=()',
-            'Content-Security-Policy' => "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
+            'Content-Security-Policy' => "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
         ];
 
         foreach ($defaults as $name => $value) {

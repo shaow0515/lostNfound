@@ -1,9 +1,11 @@
 <?php
+// Module owner: Yang Ji Yuan.
 // Generated educational scaffold. Contributor: ChatGPT; student author to review.
 declare(strict_types=1);
 namespace App\Models;
 
 use App\States\OpenState;
+use App\States\ProcessingState;
 use App\States\ReportState;
 use App\States\WithdrawnState;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +34,7 @@ class LostReport extends Model
         return match ($this->status) {
             'Open' => new OpenState(),
             'Withdrawn' => new WithdrawnState(),
+            'In progress', 'Recovered' => new ProcessingState(),
             default => throw new \LogicException('Unknown report state.'),
         };
     }

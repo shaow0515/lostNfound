@@ -1,3 +1,13 @@
+<?php
+// Module owner: Yang Ji Yuan.
+$earliestLostDate = \Shared\DateWindow::earliest()->format('Y-m-d');
+$savedLostDate = $report?->lost_date->format('Y-m-d');
+$hasOlderLostDate = $savedLostDate !== null && $savedLostDate < $earliestLostDate;
+$lostDateValue = $data['lost_date'] ?? '';
+if ($hasOlderLostDate && $lostDateValue === $savedLostDate) {
+    $lostDateValue = '';
+}
+?>
 <div class="tulfms-lost-form-shell tulfms-slide-in" data-report-preview>
   <div class="tulfms-lost-form-head">
     <a class="tulfms-back-arrow" href="<?= esc($report ? url('reports/show', ['id' => $report->id]) : url()) ?>"
@@ -10,12 +20,24 @@
   <div class="tulfms-lost-form-grid">
     <section class="tulfms-paper-card tulfms-report-panel">
       <div class="tulfms-lost-form-inner">
-        <?php $unmappedErrors = array_diff_key($errors, array_flip(['title', 'category', 'description', 'location', 'lost_date', 'photo'])); ?>
+        <?php $unmappedErrors = array_diff_key($errors, array_flip(['title', 'category', 'description', 'location', 'lost_date', 'photo', 'user_name', 'user_email'])); ?>
         <?php if ($unmappedErrors): ?><div class="tulfms-lost-errors" role="alert"><?php foreach ($unmappedErrors as $error): ?><p><?= esc($error) ?></p><?php endforeach ?></div><?php endif ?>
 
         <form action="<?= esc(url($edit ? 'reports/edit' : 'reports/create', $report ? ['id' => $report->id] : [])) ?>" method="post" enctype="multipart/form-data" class="tulfms-lost-form">
           <?= csrf() ?>
+          <?php if (!$edit): ?><input type="hidden" name="submission_key" value="<?= esc($submissionKey) ?>"><?php endif ?>
           <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+          <?php if (!$edit && currentUser()?->role === 'Administrator'): ?>
+            <div class="tulfms-lost-two-col">
+              <?php foreach (['user_name' => 'Username', 'user_email' => 'Email'] as $field => $label): ?>
+                <div class="tulfms-lost-field">
+                  <label for="<?= esc($field) ?>"><?= esc($label) ?></label>
+                  <input id="<?= esc($field) ?>" name="<?= esc($field) ?>" type="<?= $field === 'user_email' ? 'email' : 'text' ?>" required maxlength="<?= $field === 'user_email' ? 150 : 100 ?>" value="<?= esc($data[$field] ?? '') ?>" placeholder="<?= $field === 'user_email' ? 'Registered account email' : 'User ID or full name' ?>" <?= !empty($errors[$field]) ? 'aria-invalid="true" aria-describedby="' . esc($field) . '-account-error"' : '' ?>>
+                  <?php if (!empty($errors[$field])): ?><span id="<?= esc($field) ?>-account-error" class="tulfms-inline-validation" data-account-error role="alert"><?= esc($errors[$field]) ?></span><?php endif ?>
+                </div>
+              <?php endforeach ?>
+            </div>
+          <?php endif ?>
 
           <div class="tulfms-lost-two-col">
             <div class="tulfms-lost-field">
@@ -55,7 +77,14 @@
             <div class="tulfms-lost-field">
               <label for="lost_date">Date lost</label>
               <?php if (!empty($errors['lost_date'])): ?><span class="tulfms-inline-validation" role="alert"><?= esc($errors['lost_date']) ?></span><?php endif ?>
-              <input id="lost_date" name="lost_date" type="date" required min="2000-01-01" max="<?= esc(date('Y-m-d')) ?>" value="<?= esc($data['lost_date'] ?? '') ?>">
+              <input id="lost_date" name="lost_date" type="date" min="<?= esc($earliestLostDate) ?>" max="<?= esc(date('Y-m-d')) ?>" value="<?= esc($lostDateValue) ?>" aria-describedby="lost-date-hint" <?= $hasOlderLostDate ? '' : 'required' ?>>
+              <p class="tulfms-lost-hint" id="lost-date-hint">
+                <?php if ($hasOlderLostDate): ?>
+                  Saved date: <?= esc($savedLostDate) ?>. Leave blank to keep it.
+                <?php else: ?>
+                  Choose a date within the last <?= \Shared\DateWindow::DAYS ?> days.
+                <?php endif; ?>
+              </p>
             </div>
           </div>
 

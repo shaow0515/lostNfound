@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Strategy context, switchable at runtime.
+// Module owner: Ng Shao Wei.
+
 namespace App\Services;
 use App\Strategies\MatchingStrategy;
 

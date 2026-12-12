@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei.
 declare(strict_types=1);
 
 namespace App\Services;
@@ -43,15 +44,21 @@ final class FoundItemNotifications
 
     public static function checkMatches(array $item, ?array $reports = null): bool
     {
-        if ($item['status'] !== 'available') {
+        if ($item['status'] !== 'available' || (!empty($item['lost_report_id']) && empty($item['public_release']))) {
             return true;
         }
-        $matcher = new ItemMatchingService(new AttributeMatchingStrategy());
         $success = true;
+        $linkedReportId = (string) ($item['lost_report_id'] ?? '');
+        if ($linkedReportId !== '') {
+            $success = NotificationPublisher::send(
+                'matching', 'matching.potential_match', 'lost_report', $linkedReportId, (string) $item['id'],
+            );
+        }
+        $matcher = new ItemMatchingService(new AttributeMatchingStrategy());
         foreach ($matcher->match($item, $reports ?? (new LostItemApiClient())->getReports()) as $match) {
-            if (!NotificationPublisher::send(
-                'matching', 'matching.potential_match', 'lost_report', $match['report']['id'],
-                (string) $item['id'],
+            $reportId = (string) $match['report']['id'];
+            if ($reportId !== $linkedReportId && !NotificationPublisher::send(
+                'matching', 'matching.potential_match', 'lost_report', $reportId, (string) $item['id'],
             )) {
                 $success = false;
             }

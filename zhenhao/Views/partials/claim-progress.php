@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Claim progress tracker partial. Expects $claim.
@@ -26,7 +27,7 @@ $current = match ($status) {
 ?>
 <?php if ($status === 'rejected'): ?>
     <div class="alert alert-error">
-        <span><strong>Claim rejected.</strong> <?= e($claim->decision_remarks ?? 'The administrator did not approve this claim.') ?></span>
+        <span><strong><?= e($claim->statusLabel()) ?>.</strong> <?= e($claim->decision_remarks ?? 'The administrator did not approve this claim.') ?></span>
     </div>
 <?php else: ?>
     <ol class="progress-steps" aria-label="Claim progress">

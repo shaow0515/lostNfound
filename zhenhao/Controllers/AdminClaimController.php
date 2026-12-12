@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -95,6 +96,20 @@ class AdminClaimController extends Controller
             'liveItem' => $liveItem,
             'liveItemError' => $liveItemError,
         ]);
+    }
+
+    public function cancelApproval(Request $request, string $reference): Response
+    {
+        $user = $this->currentUser();
+        $claim = $this->findClaimOrFail($reference);
+        $this->authorize(ClaimPolicy::review($user, $claim), 'Administrator access is required.');
+        try {
+            (new ClaimWorkflow($claim, $user))->cancelApproval($request->string('remarks'));
+            $this->flashSuccess('Approval cancelled. The item is available for review again.');
+        } catch (DomainException $error) {
+            $this->flashError($error->getMessage());
+        }
+        return $this->redirect('/admin/claims/' . $claim->claim_reference);
     }
 
     public function beginReview(Request $request, string $reference): Response

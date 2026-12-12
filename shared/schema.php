@@ -86,8 +86,10 @@ try {
         }
     }
 
+    // Claim identities own the users referenced by found items and claims.
+    installTables($claims, __DIR__ . '/claim-identities.sql');
+    installTables($claims, $root . '/shaowei/database/schema.sql');
     installTables($claims, $root . '/zhenhao/database/schema.sql');
-    installTables($claims, __DIR__ . '/found-schema.sql');
 
     echo "Account/reporting and claim/found-item schemas are ready.\n";
 } catch (Throwable $error) {

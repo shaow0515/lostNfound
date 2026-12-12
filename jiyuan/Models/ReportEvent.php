@@ -1,4 +1,5 @@
 <?php
+// Module owner: Yang Ji Yuan.
 // Generated educational scaffold. Contributor: ChatGPT; student author to review.
 declare(strict_types=1);
 namespace App\Models;

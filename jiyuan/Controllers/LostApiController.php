@@ -1,4 +1,5 @@
 <?php
+// Module owner: Yang Ji Yuan.
 // Generated educational scaffold. Contributor: ChatGPT; student author to review.
 declare(strict_types=1);
 namespace App\Controllers;
@@ -46,10 +47,25 @@ class LostApiController
         $id = requestString($_GET, 'reportId');
         if ($id !== '' && (!ctype_digit($id) || strlen($id) > 9 || (int) $id < 1)) { throw new HttpException(422, 'Invalid reportId.'); }
         if ($id !== '') {
+            if (requestString($_GET, 'context') === '1') {
+                $report = LostReport::find((int) $id);
+                if (!$report) { throw new HttpException(404, 'Report not found.'); }
+                $user = \App\Models\User::where('user_id', $report->user_id)->first();
+                $claimant = $user ? \Shared\Identity::claimId($user->toArray()) : null;
+                $dismissed = [];
+                foreach ($report->events()->where('action', 'Match dismissed')->pluck('message') as $message) {
+                    if (preg_match('/^Found item #([0-9]+) marked as not mine\.$/D', $message, $match)) { $dismissed[] = $match[1]; }
+                }
+                self::respond(['status' => 'S', 'data' => ['reportId' => (string) $report->id,
+                    'claimantId' => $claimant, 'status' => $report->status, 'dismissed' => $dismissed,
+                    'report' => $report->publicData(), 'contactPhone' => (string) ($user?->phone ?? '')]]);
+            }
+            \App\Services\ReportLifecycle::refresh();
             $report = LostReport::where('status', 'Open')->find((int) $id);
             if (!$report) { throw new HttpException(404, 'Open report not found.'); }
             self::respond(['status' => 'S', 'requestID' => $requestId ?: null, 'data' => $report->publicData()]);
         }
+        \App\Services\ReportLifecycle::refresh();
         $pageText = requestString($_GET, 'page', '1');
         $limitText = requestString($_GET, 'limit', '20');
         $category = requestString($_GET, 'category');

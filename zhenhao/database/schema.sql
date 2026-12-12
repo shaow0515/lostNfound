@@ -1,97 +1,13 @@
--- ============================================================================
--- TULFMS — Ownership Claim Verification and Handover Management
--- Database creation and table creation script (MySQL 8 / MariaDB 10.4+)
---
--- Author: [Your Full Name]
--- Module: BMIT3173 Integrative Programming — Module 4
---
--- HOW TO RUN (Laragon MySQL 8.4.3 on port 3307)
---   C:\Users\User\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe -u root -h 127.0.0.1 -P 3307 < database\schema.sql
---   XAMPP alternative: C:\xampp\mysql\bin\mysql.exe -u root -P 3307 < database\schema.sql
---
--- WARNING
---   This development script drops the Module 4 tables before recreating them.
---   Do not run it against a database that contains data you need to keep.
--- ============================================================================
-
-CREATE DATABASE IF NOT EXISTS `tulfms_db`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE `tulfms_db`;
-
-SET NAMES utf8mb4;
-SET time_zone = '+08:00';
-
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS `api_request_logs`;
-DROP TABLE IF EXISTS `notifications`;
-DROP TABLE IF EXISTS `handovers`;
-DROP TABLE IF EXISTS `collection_arrangements`;
-DROP TABLE IF EXISTS `claim_status_history`;
-DROP TABLE IF EXISTS `claim_evidence`;
-DROP TABLE IF EXISTS `ownership_claims`;
-DROP TABLE IF EXISTS `found_items`;
-DROP TABLE IF EXISTS `users`;
-
-SET FOREIGN_KEY_CHECKS = 1;
-
--- ----------------------------------------------------------------------------
--- Users
--- Shared identity table. Module 1 owns the account lifecycle; Module 4 uses
--- the role and profile fields for authorization and handover records.
--- ----------------------------------------------------------------------------
-CREATE TABLE `users` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `name` VARCHAR(100) NOT NULL,
-    `email` VARCHAR(150) NOT NULL,
-    `password_hash` VARCHAR(255) NOT NULL,
-    `role` ENUM('student', 'staff', 'admin') NOT NULL DEFAULT 'student',
-    `phone` VARCHAR(30) NULL DEFAULT NULL,
-    `student_staff_id` VARCHAR(50) NULL DEFAULT NULL,
-    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_users_email` (`email`),
-    KEY `idx_users_role_active` (`role`, `is_active`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ----------------------------------------------------------------------------
--- Found items
--- Local mirror of Module 3's found-item records. Module 4 reads these through
--- the Found Item API and updates only the lifecycle status on approval and
--- handover (unclaimed -> reserved -> claimed).
--- ----------------------------------------------------------------------------
-CREATE TABLE `found_items` (
-    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `item_name` VARCHAR(150) NOT NULL,
-    `description` TEXT NOT NULL,
-    `category` VARCHAR(80) NOT NULL,
-    `found_location` VARCHAR(150) NOT NULL,
-    `found_date` DATE NOT NULL,
-    `photo_path` VARCHAR(255) NULL DEFAULT NULL,
-    `status` ENUM('unclaimed', 'reserved', 'claimed', 'archived') NOT NULL DEFAULT 'unclaimed',
-    `registered_by` INT UNSIGNED NULL DEFAULT NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    KEY `idx_found_items_status` (`status`),
-    KEY `idx_found_items_found_date` (`found_date`),
-    KEY `idx_found_items_category` (`category`),
-    KEY `idx_found_items_registered_by` (`registered_by`),
-    CONSTRAINT `fk_found_items_registered_by`
-        FOREIGN KEY (`registered_by`) REFERENCES `users` (`id`)
-        ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Module owner: Liew Zheng Hao.
+-- Ownership claim verification and handover tables.
+-- Run php shared/schema.php --apply from the project root to install dependencies first.
 
 -- ----------------------------------------------------------------------------
 -- Ownership claims
 -- The aggregate root of Module 4. Item fields are snapshotted at submission so
 -- the claim remains auditable if Module 3 later edits or archives the item.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `ownership_claims` (
+CREATE TABLE IF NOT EXISTS `ownership_claims` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `claim_reference` VARCHAR(20) NULL DEFAULT NULL,
     `found_item_id` INT UNSIGNED NOT NULL,
@@ -141,7 +57,7 @@ CREATE TABLE `ownership_claims` (
 -- storage/evidence/{claim_id}/ outside the web root; file_path is relative to
 -- storage/ and is never rendered as a public URL.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `claim_evidence` (
+CREATE TABLE IF NOT EXISTS `claim_evidence` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `claim_id` INT UNSIGNED NOT NULL,
     `original_name` VARCHAR(255) NOT NULL,
@@ -168,7 +84,7 @@ CREATE TABLE `claim_evidence` (
 -- Append-only audit trail written by ClaimWorkflow::transitionTo(). Rows are
 -- never updated by the application, which is why the timeline is trustworthy.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `claim_status_history` (
+CREATE TABLE IF NOT EXISTS `claim_status_history` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `claim_id` INT UNSIGNED NOT NULL,
     `from_status` ENUM(
@@ -206,7 +122,7 @@ CREATE TABLE `claim_status_history` (
 -- Collection arrangements
 -- One appointment per approved claim (UNIQUE claim_id).
 -- ----------------------------------------------------------------------------
-CREATE TABLE `collection_arrangements` (
+CREATE TABLE IF NOT EXISTS `collection_arrangements` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `claim_id` INT UNSIGNED NOT NULL,
     `scheduled_at` DATETIME NOT NULL,
@@ -233,7 +149,7 @@ CREATE TABLE `collection_arrangements` (
 -- Immutable proof that the item was returned. One handover per claim and per
 -- collection appointment.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `handovers` (
+CREATE TABLE IF NOT EXISTS `handovers` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `claim_id` INT UNSIGNED NOT NULL,
     `collection_arrangement_id` INT UNSIGNED NOT NULL,
@@ -265,7 +181,7 @@ CREATE TABLE `handovers` (
 -- Local inbox mirror populated through Module 1's Notification API. request_id
 -- is unique so retries from the API client are idempotent.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `notifications` (
+CREATE TABLE IF NOT EXISTS `notifications` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` INT UNSIGNED NOT NULL,
     `request_id` VARCHAR(64) NULL DEFAULT NULL,
@@ -290,7 +206,7 @@ CREATE TABLE `notifications` (
 -- Audit trail for every exposed and mock API call. Deliberately has no foreign
 -- keys so logging never blocks or rolls back a business transaction.
 -- ----------------------------------------------------------------------------
-CREATE TABLE `api_request_logs` (
+CREATE TABLE IF NOT EXISTS `api_request_logs` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `request_id` VARCHAR(64) NULL DEFAULT NULL,
     `endpoint` VARCHAR(150) NOT NULL,
@@ -305,8 +221,3 @@ CREATE TABLE `api_request_logs` (
     KEY `idx_api_logs_created_at` (`created_at`),
     KEY `idx_api_logs_endpoint` (`endpoint`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================================================
--- End of schema.sql
--- Next: run database/seed.sql to insert the demonstration data.
--- ============================================================================

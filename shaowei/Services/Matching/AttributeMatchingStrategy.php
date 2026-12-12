@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Deterministic comparison, not an ownership decision.
+// Module owner: Ng Shao Wei.
+
 namespace App\Strategies;
 use Carbon\CarbonImmutable;
 

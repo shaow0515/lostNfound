@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Main application layout.
@@ -18,7 +19,7 @@ $navClass = static fn (string $prefix, bool $exact = false): string => ($exact ?
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title><?= e($title ?? 'Dashboard') ?> · TULFMS</title>
-    <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=claim-confirmation') ?>">
 </head>
 <body>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -106,6 +107,16 @@ $navClass = static fn (string $prefix, bool $exact = false): string => ($exact ?
     </div>
 </div>
 
-<script src="<?= e(asset('js/app.js') . '?v=remove-upload') ?>"></script>
+<dialog id="claim-confirmation" class="claim-confirm-dialog" aria-labelledby="claim-confirmation-title"
+        aria-describedby="claim-confirmation-message">
+    <h2 id="claim-confirmation-title">Confirm action</h2>
+    <p id="claim-confirmation-message"></p>
+    <form method="dialog" class="claim-confirm-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-primary">Confirm</button>
+    </form>
+</dialog>
+
+<script src="<?= e(asset('js/app.js') . '?v=claim-evidence') ?>"></script>
 </body>
 </html>

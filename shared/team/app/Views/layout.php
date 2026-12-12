@@ -12,14 +12,14 @@
         <link rel="stylesheet" href="assets/user-management.css">
         <link
             rel="stylesheet"
-            href="assets/notification-management.css"
+            href="assets/notification-management.css?v=notification-full-width"
         >
         <link rel="stylesheet" href="assets/admin-dashboard.css?v=notification-input-contrast">
         <script src="assets/app.js?v=remove-selected-photo" defer></script>
-        <?php if (($_GET['route'] ?? '') === 'reports/show'): ?><script src="assets/lost-report-detail.js?v=1" defer></script><?php endif ?>
+        <?php if (($_GET['route'] ?? '') === 'reports/show'): ?><script src="assets/lost-report-detail.js?v=withdraw-once" defer></script><?php endif ?>
         <script src="assets/admin-glass.js?v=1" defer></script>
         <?php if (($_GET['route'] ?? '') === 'admin/dashboard'): ?><script src="assets/admin-dashboard-tilt.js?v=1" defer></script><?php elseif (($_GET['route'] ?? '') === 'admin/overview'): ?><script src="assets/admin-dashboard-suite.js?v=1" defer></script><?php endif ?>
-        <script src="assets/notification-centre.js?v=no-empty-icon" defer></script>
+        <script src="assets/notification-centre.js?v=hide-report-actions" defer></script>
     </head>
     <body>
         <header class="topbar">
@@ -39,7 +39,7 @@
                     <nav aria-label="Main navigation">
                         <a href="<?= esc(url()) ?>">Browse reports</a>
                         <a href="<?= esc(url('reports', ['mine' => '1'])) ?>">
-                            My reports
+                            <?= $signedInUser?->role === 'Administrator' ? 'User reports' : 'My reports' ?>
                         </a>
                         <?php if ($signedInUser): ?>
                             <a

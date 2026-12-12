@@ -1,11 +1,28 @@
 <?php
-$title = $item ? 'Edit found item' : 'Register found item';
+// Module owner: Ng Shao Wei.
+$earliestFoundDate = \Shared\DateWindow::earliest()->format('Y-m-d');
+$savedFoundDate = $item['found_date'] ?? null;
+$hasOlderFoundDate = $savedFoundDate !== null && $savedFoundDate < $earliestFoundDate;
+$foundDateValue = old('found_date', $savedFoundDate ?? now()->toDateString());
+if ($hasOlderFoundDate && $foundDateValue === $savedFoundDate) {
+    $foundDateValue = '';
+}
+$linkedReportId = isset($linkedReport) ? (string) $linkedReport['reportId'] : null;
+$pendingDropOff = $item ? $item['status'] === 'pending_intake' : $actor['role'] !== 'admin';
+$title = $item ? 'Edit found item' : ($linkedReportId ? 'Submit found item for a lost report' : 'Register found item');
 $listQuery = foundListQuery();
-$fromUnclaimed = ($listQuery['from_list'] ?? '') === 'unclaimed';
+$list = $listQuery['from_list'] ?? '';
+$fromUnclaimed = $list === 'unclaimed';
 $dashboardBack = \Shared\Settings::adminDashboardUrl($listQuery['from_dashboard'] ?? null);
 if ($item) {
     $backUrl = route('found.show', $item['id'], $listQuery);
     $backLabel = 'Back to item details';
+} elseif ($linkedReportId !== null) {
+    $backUrl = \Shared\Settings::teamUrl('reports/show', ['id' => $linkedReportId]);
+    $backLabel = 'Back to lost report';
+} elseif ($list === 'mine' || $list === 'intake') {
+    $backUrl = route($list === 'mine' ? 'found.mine' : 'found.intake', [], array_diff_key($listQuery, ['from_list' => true]));
+    $backLabel = 'Back to registration status';
 } elseif ($dashboardBack !== null && !$fromUnclaimed) {
     $backUrl = $dashboardBack;
     $backLabel = 'Back to Admin Dashboard';
@@ -15,8 +32,8 @@ if ($item) {
 }
 ?>
 
-    <link rel="stylesheet" href="<?= escape(asset('css/found-design.css') . '?v=3') ?>">
-    <script src="<?= escape(asset('js/found-design.js') . '?v=3') ?>" defer></script>
+    <link rel="stylesheet" href="<?= escape(asset('css/found-design.css') . '?v=registration-owner-1') ?>">
+    <script src="<?= escape(asset('js/found-design.js') . '?v=date-window-40-navigation') ?>" defer></script>
     <a
         class="tulfms-back-arrow"
         href="<?= escape($backUrl) ?>"
@@ -24,14 +41,23 @@ if ($item) {
     ></a>
     <div class="page-heading">
         <div>
-            <h1><?= escape($item ? 'Edit found item' : 'Register found item') ?></h1>
-            <p>Describe what was found and where it is safely stored.</p>
+            <h1><?= escape($title) ?></h1>
+            <?php if ($linkedReportId !== null): ?>
+                <p>Linked lost report #<?= escape($linkedReportId) ?> · <?= escape($linkedReport['title']) ?></p>
+            <?php endif; ?>
+            <p><?= escape($pendingDropOff
+                ? 'Describe what you found and choose where you will hand it in. Campus staff will confirm receipt.'
+                : 'Describe what was found and where it is safely stored.') ?></p>
         </div>
     </div>
+    <?php if (!$item && $linkedReportId === null): ?>
+        <?php require __DIR__ . '/tabs.php'; ?>
+    <?php endif; ?>
     <form
         class="editor-grid found-register-form"
         method="post"
-        action="<?= escape($item ? route('found.update', $item['id'], $listQuery) : route('found.store', [], $listQuery)) ?>"
+        action="<?= escape($item ? route('found.update', $item['id'], $listQuery) : ($linkedReportId
+            ? route('found.report.store', $linkedReportId, $listQuery) : route('found.store', [], $listQuery))) ?>"
         enctype="multipart/form-data"
         data-save-form
     >
@@ -45,6 +71,20 @@ if ($item) {
             >
         <?php endif; ?>
         <div class="panel form-panel">
+            <?php if (!$item && $actor['role'] === 'admin'): ?>
+              <div class="found-registration-account">
+              <p class="muted">Link this record to an existing finder account, or leave both fields blank for a campus registration.</p>
+              <div class="form-grid">
+                <?php foreach (['user_name' => 'Username', 'user_email' => 'Email'] as $field => $label): ?>
+                  <div>
+                    <label for="<?= escape($field) ?>"><?= escape($label) ?> (optional)</label>
+                    <input id="<?= escape($field) ?>" name="<?= escape($field) ?>" type="<?= $field === 'user_email' ? 'email' : 'text' ?>" maxlength="<?= $field === 'user_email' ? 150 : 100 ?>" value="<?= escape(old($field, '')) ?>" placeholder="<?= $field === 'user_email' ? 'Registered account email' : 'User ID or full name' ?>" <?= $errors->has($field) ? 'aria-invalid="true" aria-describedby="' . escape($field) . '-account-error"' : '' ?>>
+                    <?php if ($message = $errors->first($field)): ?><span id="<?= escape($field) ?>-account-error" class="tulfms-inline-validation" data-account-error role="alert"><?= escape($message) ?></span><?php endif ?>
+                  </div>
+                <?php endforeach ?>
+              </div>
+              </div>
+            <?php endif ?>
             <h2>Item details</h2>
             <p class="muted">All fields are required unless marked optional.</p>
             <div class="form-grid">
@@ -124,10 +164,19 @@ if ($item) {
                             id="found_date"
                             type="date"
                             name="found_date"
-                            value="<?= escape(old('found_date', $item['found_date'] ?? now()->toDateString())) ?>"
+                            value="<?= escape($foundDateValue) ?>"
+                            min="<?= escape($earliestFoundDate) ?>"
                             max="<?= escape(now()->toDateString()) ?>"
-                            required
+                            aria-describedby="found-date-hint"
+                            <?= $hasOlderFoundDate ? '' : 'required' ?>
                         >
+                        <p class="field-help" id="found-date-hint">
+                            <?php if ($hasOlderFoundDate): ?>
+                                Saved date: <?= escape($savedFoundDate) ?>. Leave blank to keep it.
+                            <?php else: ?>
+                                Choose a date within the last <?= \Shared\DateWindow::DAYS ?> days.
+                            <?php endif; ?>
+                        </p>
                         <?php if ($message = $errors->first('found_date')): ?>
                             <span class="field-error"><?= escape($message) ?></span>
                         <?php endif; ?>
@@ -159,17 +208,19 @@ if ($item) {
                         >
                     </div>
                     <div>
-                        <label for="storage_location">Current storage location</label>
+                        <label for="storage_location"><?= $pendingDropOff ? 'Planned campus drop-off point' : 'Current storage location' ?></label>
 <?php if ($message = $errors->first('storage_location')): ?><span class="field-error" role="alert"><?= escape($message) ?></span><?php endif; ?>
                         <input
                             id="storage_location"
                             name="storage_location"
                             required
                             maxlength="160"
-                            placeholder="e.g. Service desk, Cabinet A"
+                            placeholder="<?= $pendingDropOff ? 'e.g. Student Affairs counter' : 'e.g. Service desk, Cabinet A' ?>"
                             value="<?= escape(old('storage_location', $item['storage_location'] ?? '')) ?>"
                         >
-                        <span class="field-help">For internal custody tracking. Excluded from the integration API.</span>
+                        <span class="field-help"><?= $pendingDropOff
+                            ? 'Enter the campus service desk where you will hand in the item.'
+                            : 'For internal custody tracking. Excluded from the integration API.' ?></span>
                     </div>
                 </div>
             </div>
@@ -178,11 +229,15 @@ if ($item) {
                     class="button primary"
                     type="submit"
                     data-save-button
-                ><?= escape($item ? 'Save changes' : 'Register item') ?></button>
+                ><?= escape($item ? 'Save changes' : ($pendingDropOff ? 'Submit found item' : 'Register item')) ?></button>
                 <a
                     class="button secondary"
                     href="<?= escape($backUrl) ?>"
                 >Cancel</a>
+                <?php if ($item): ?>
+                    <a class="button secondary found-withdraw-link"
+                       href="<?= escape($backUrl . '#withdraw-item') ?>">Withdraw item</a>
+                <?php endif; ?>
                 <span
                     class="save-status"
                     aria-live="polite"
@@ -242,11 +297,12 @@ if ($item) {
                 </div>
                 <p class="field-help">If validation fails, choose new files again before resubmitting.</p>
             </section>
-            <div class="aside-note">
-                <h3>Retention policy</h3>
-                <p>This demo uses <?= escape(config('found.retention_days')) ?> days from the found date. Administrators review
-                    overdue items before archiving.</p>
-            </div>
+            <?php if ($pendingDropOff): ?>
+                <div class="aside-note">
+                    <h3>After you submit</h3>
+                    <p>Bring the item to the campus desk with your record number. Check My item status for confirmation.</p>
+                </div>
+            <?php endif; ?>
         </aside>
     </form>
 

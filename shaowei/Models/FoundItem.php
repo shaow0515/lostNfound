@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Encapsulated domain object; persistence is deferred.
+// Module owner: Ng Shao Wei.
+
 namespace App\Models;
 
 use Carbon\CarbonImmutable;

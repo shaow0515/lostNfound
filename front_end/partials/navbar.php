@@ -34,16 +34,16 @@
 <?php endif; ?>
 
 <script src="<?= $escape($rootBase . '/front_end/js/account-nav.js?v=admin-unclaimed-nav') ?>" defer></script>
-<script src="<?= $escape($rootBase . '/front_end/js/subpages-ui.js?v=magnetic3') ?>" defer></script>
+<script src="<?= $escape($rootBase . '/front_end/js/subpages-ui.js?v=lost-submit-once') ?>" defer></script>
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/unified-select.css?v=4') ?>">
 <script src="<?= $escape($publicBase . '/team/assets/unified-select.js?v=5') ?>" defer></script>
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/inline-validation.css?v=1') ?>">
-<script src="<?= $escape($publicBase . '/team/assets/inline-validation.js?v=1') ?>" defer></script>
+<script src="<?= $escape($publicBase . '/team/assets/inline-validation.js?v=account-errors-1') ?>" defer></script>
 
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/photo-crop.css?v=2') ?>">
-<script src="<?= $escape($publicBase . '/team/assets/photo-crop.js?v=3') ?>" defer></script>
+<script src="<?= $escape($publicBase . '/team/assets/photo-crop.js?v=claim-evidence') ?>" defer></script>
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/upload-remove.css?v=1') ?>">

@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Demonstration store only; no database connection.
+// Module owner: Ng Shao Wei.
+
 namespace App\Repositories;
 
 use App\Support\DemoRecords;

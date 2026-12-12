@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei.
 
 declare(strict_types=1);
 
@@ -82,7 +83,7 @@ try {
     $response = null;
     $allowed = [];
     foreach ($routes as $name => [$verb, $template, $handler]) {
-        $pattern = str_replace('\:action', '(archive|restore)', preg_quote($template, '~'));
+        $pattern = str_replace('\:action', '(archive|restore|withdraw|receive|publish)', preg_quote($template, '~'));
         $pattern = preg_replace('/\\\\:[a-z]+/', '([^/]+)', $pattern);
         if (!preg_match('~^'.$pattern.'$~D', $path, $matches)) {
             continue;
@@ -104,9 +105,11 @@ try {
                     'A valid API bearer token is required.',
                 );
             }
-            limitApi($request->ip() ?? '', $teamApi ? 120 : 60);
+            // Authenticated workflow polling must not exhaust the catalogue/matching budget.
+            $workflowApi = in_array($name, ['api.found.report.states', 'api.found.linked', 'api.found.linked.photo'], true);
+            limitApi($request->ip() ?? '', $workflowApi ? 600 : ($teamApi ? 120 : 60));
         } else {
-            $writeUsesProfile = in_array($name, ['found.store', 'found.update', 'found.lifecycle'], true);
+            $writeUsesProfile = in_array($name, ['found.store', 'found.report.store', 'found.update', 'found.lifecycle'], true);
             $request->attributes->set('module_actor', (new ModuleIdentity())->current($writeUsesProfile));
         }
 

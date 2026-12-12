@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Local demonstration configuration, not university policy.
+// Module owner: Ng Shao Wei.
+
 return [
     'demo_mode' => filter_var(\Shared\Settings::get('FOUND_DEMO_MODE'), FILTER_VALIDATE_BOOLEAN),
     'store' => storage_path('app/private/found-items.json'),

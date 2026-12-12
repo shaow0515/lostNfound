@@ -1,10 +1,26 @@
 (() => {
   document.querySelectorAll('form').forEach((form) => {
-    if (form.hasAttribute('novalidate')) return;
+    const inlineValidation = form.hasAttribute('data-inline-validation');
+    if (form.noValidate && !inlineValidation) return;
     form.noValidate = true;
+    // Account matching errors apply to both fields and clear when either changes.
+    form.addEventListener('input', (event) => {
+      if (!['user_name', 'user_email'].includes(event.target.name)) return;
+      form.querySelectorAll('[data-account-error]').forEach((note) => {
+        const field = note.id ? form.querySelector(`[aria-describedby="${note.id}"]`) : null;
+        field?.removeAttribute('aria-invalid');
+        field?.removeAttribute('aria-describedby');
+        note.remove();
+      });
+    });
     const clear = (field) => {
       const old = field._tulfmsValidation;
       if (old) { old.remove(); field._tulfmsValidation = null; }
+      if (inlineValidation) {
+        const group = field.closest('.form-group, .tulfms-dark-field');
+        group?.querySelector('.error-text, .tulfms-dark-err')?.remove();
+        field.classList.remove('input-error', 'is-error');
+      }
       field.removeAttribute('aria-invalid');
     };
     const hint = (field) => {

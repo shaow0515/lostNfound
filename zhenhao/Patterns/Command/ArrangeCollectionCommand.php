@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS - Module 4: request to arrange collection for an approved claim.
@@ -45,8 +46,8 @@ class ArrangeCollectionCommand extends AbstractClaimCommand
             throw new DomainException('Please provide a valid collection date and time.');
         }
 
-        if ($timestamp <= time()) {
-            throw new DomainException('The collection date and time must be in the future.');
+        if ($timestamp <= time() || $timestamp > \Shared\DateWindow::latestAppointment()->getTimestamp()) {
+            throw new DomainException('Choose a future collection date within the next ' . \Shared\DateWindow::DAYS . ' days.');
         }
 
         if ($location === '' || mb_strlen($location) > 150) {

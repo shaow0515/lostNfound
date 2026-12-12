@@ -83,18 +83,64 @@
     /* ---------------------------------------------------------------------
      * Confirmation prompts
      * ------------------------------------------------------------------ */
-    document.querySelectorAll("form").forEach(function (form) {
-        form.addEventListener("submit", function (event) {
-            const submitter = event.submitter || null;
-            const message = (submitter && submitter.getAttribute("data-confirm"))
-                || form.getAttribute("data-confirm")
-                || (form.hasAttribute("data-confirm-form") ? "Please confirm this action." : null);
+    const dialog = document.getElementById("claim-confirmation");
+    if (dialog) {
+        const messageText = dialog.querySelector("#claim-confirmation-message");
+        const confirmButton = dialog.querySelector('[value="confirm"]');
+        let pendingSubmission = null;
+        let confirmedForm = null;
 
-            if (message && !window.confirm(message)) {
-                event.preventDefault();
+        document.addEventListener("submit", function (event) {
+            const form = event.target;
+            if (event.defaultPrevented || form === confirmedForm) return;
+
+            const submitter = event.submitter;
+            const message = submitter?.dataset.confirm || form.dataset.confirm
+                || (form.hasAttribute("data-confirm-form") ? "Please confirm this action." : null);
+            if (!message) return;
+
+            event.preventDefault();
+            if (dialog.open) return;
+
+            pendingSubmission = { form, submitter };
+            messageText.textContent = message;
+            confirmButton.textContent = submitter?.textContent.trim() || "Confirm";
+            confirmButton.classList.toggle("claim-confirm-danger", submitter?.classList.contains("btn-danger") ?? false);
+            dialog.showModal();
+        });
+
+        function cancelConfirmation() {
+            const submitter = pendingSubmission?.submitter;
+            pendingSubmission = null;
+            dialog.close();
+            submitter?.focus();
+        }
+
+        dialog.addEventListener("cancel", function (event) {
+            event.preventDefault();
+            cancelConfirmation();
+        });
+
+        dialog.querySelector("form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (event.submitter !== confirmButton) {
+                cancelConfirmation();
+                return;
+            }
+
+            const submission = pendingSubmission;
+            pendingSubmission = null;
+            dialog.close();
+            if (!submission || !submission.form.isConnected) return;
+
+            confirmedForm = submission.form;
+            try {
+                submission.form.requestSubmit(submission.submitter || undefined);
+            } finally {
+                confirmedForm = null;
             }
         });
-    });
+    }
 
     /* ---------------------------------------------------------------------
      * Evidence file hints
@@ -142,7 +188,9 @@
                             if (index !== fileIndex) remaining.items.add(selected);
                         });
                         upload.files = remaining.files;
-                        upload.dispatchEvent(new Event('change', { bubbles: true }));
+                        const change = new Event('change', { bubbles: true });
+                        change.tulfmsRemove = true;
+                        upload.dispatchEvent(change);
                     });
                     row.appendChild(remove);
                 }

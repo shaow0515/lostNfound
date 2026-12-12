@@ -1,3 +1,6 @@
+<?php
+// Module owner: Yang Ji Yuan.
+$statusScope = $admin ? '0' : '1'; ?>
 <?php if ($dashboardQuery): ?>
   <a class="tulfms-back-arrow" href="<?= esc(url($dashboardQuery['from_dashboard'])) ?>" aria-label="Back to Admin Dashboard"></a>
 <?php endif; ?>
@@ -8,16 +11,19 @@
     <a class="tulfms-lost-filter-link <?= (!$mine && $status === '') ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery)) ?>">
       <span>All Campus Reports</span><strong><?= esc($stats['all']) ?></strong>
     </a>
-    <a class="tulfms-lost-filter-link <?= ($mine && $status === 'Open') ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery + ['mine' => '1', 'status' => 'Open'])) ?>">
+    <a class="tulfms-lost-filter-link <?= (($mine || $admin) && $status === 'Open') ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery + ['mine' => $statusScope, 'status' => 'Open'])) ?>">
       <span>Open</span><strong><?= esc($stats['open']) ?></strong>
     </a>
     <a class="tulfms-lost-filter-link <?= ($mine && $status === '') ? 'active' : '' ?>" href="<?= esc(url('reports', ['mine' => '1'])) ?>">
-      <span>My Reports</span><strong><?= esc($stats['mine']) ?></strong>
+      <span><?= $admin ? 'User reports' : 'My Reports' ?></span><strong><?= esc($stats['mine']) ?></strong>
     </a>
-    <a class="tulfms-lost-filter-link <?= ($mine && $status === 'Withdrawn') ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery + ['mine' => '1', 'status' => 'Withdrawn'])) ?>">
-      <span>Withdrawn</span>
+    <a class="tulfms-lost-filter-link <?= (($mine || $admin) && $status === 'Withdrawn') ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery + ['mine' => $statusScope, 'status' => 'Withdrawn'])) ?>">
+      <span>Withdrawn</span><strong><?= esc($stats['withdrawn']) ?></strong>
     </a>
 
+    <?php foreach (['In progress', 'Recovered'] as $state): ?>
+      <a class="tulfms-lost-filter-link <?= ($status === $state) ? 'active' : '' ?>" href="<?= esc(url('reports', $dashboardQuery + ['mine' => $statusScope, 'status' => $state])) ?>"><span><?= esc($state) ?></span><strong><?= esc($stats[$state]) ?></strong></a>
+    <?php endforeach; ?>
     <div class="tulfms-lost-divider"></div>
 
     <form action="index.php" method="get" class="tulfms-lost-filter-form">
@@ -70,7 +76,7 @@
             </div>
             <div class="tulfms-paper-right">
               <span class="tulfms-paper-date"><?= esc($report->lost_date->format('M d, Y')) ?></span>
-              <a class="tulfms-detail-btn" href="<?= esc($reportUrl) ?>"><?= $report->status === 'Open' ? 'Withdraw / View Details' : 'View Details' ?></a>
+              <a class="tulfms-detail-btn" href="<?= esc($reportUrl) ?>"><?= !in_array($report->status, ['Withdrawn', 'Recovered'], true) && (currentUser()?->role === 'Administrator' || ($report->status === 'Open' && $report->user_id === userId() && \App\Services\ReportLifecycle::claimFor((int) $report->id) === null)) ? 'Manage / withdraw' : 'View details' ?></a>
             </div>
           </div>
         </article>

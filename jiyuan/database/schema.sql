@@ -1,3 +1,4 @@
+-- Module owner: Yang Ji Yuan.
 -- Generated educational scaffold. Contributor: ChatGPT; student author to review.
 -- MySQL schema. Safe to rerun; no DROP, DELETE, or TRUNCATE statements.
 CREATE TABLE IF NOT EXISTS lost_reporters (

@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei.
 
 declare(strict_types=1);
 
@@ -19,6 +20,17 @@ class ClaimIntegrationController
     ): JsonResponse {
         $this->authorize($request);
         $item = $service->find($id);
+        abort_if(!empty($item['withdrawn']) || $item['status'] === 'pending_intake', 404);
+        if (!empty($item['private_match'])) {
+            $actorId = (string) $request->header('X-Claimant-Id', '');
+            $admin = false;
+            if (ctype_digit($actorId)) {
+                $query = \Shared\Database::connection()->prepare("SELECT role FROM users WHERE id=? AND is_active=1");
+                $query->execute([$actorId]);
+                $admin = $query->fetchColumn() === 'admin';
+            }
+            abort_unless($admin || ($actorId !== '' && $actorId === (string) ($item['linked_claimant_id'] ?? '')), 403);
+        }
         return json([
             'status' => 'success',
             'data' => [
@@ -33,6 +45,8 @@ class ClaimIntegrationController
                         ? 'unclaimed'
                         : $item['status'],
                 'photoUrl' => null,
+                'linkedReportId' => empty($item['linked_rejected']) ? ($item['lost_report_id'] ?? null) : null,
+                'linkedClaimantId' => $item['linked_claimant_id'] ?? null,
             ],
         ]);
     }

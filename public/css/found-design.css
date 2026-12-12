@@ -43,3 +43,289 @@
 .found-register-form .aside-note { background: rgba(248,250,251,.56) !important; }
 .found-picker-menu.found-calendar { max-height: none; overflow: visible; }
 
+
+.found-workflow-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: fit-content;
+    margin: 0 0 20px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, .88);
+    border-radius: 14px;
+    background: rgba(237, 244, 247, .72);
+}
+.found-workflow-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    color: #1c3b52;
+    font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+.found-workflow-tabs a:hover { background: #e6f0f5; }
+.found-workflow-tabs a[aria-current="page"] { background: #182f43; color: #fff; }
+.found-workflow-tabs a:focus-visible { outline: 2px solid #254b68; outline-offset: 2px; }
+.found-workflow-description { margin: 12px 0 0; color: #283f52; max-width: 64ch; }
+.found-tracking-filters .tulfms-found-search-group { flex: 0 1 21rem; min-width: 0; }
+.found-tracking-filters .tulfms-found-search { width: 100%; }
+.found-tracking-filters .tulfms-select-wrap { width: 10.5rem; }
+.found-tracking-filters select, .found-receipt-form input:not([type="hidden"]) {
+    width: auto;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #9aabb7;
+    border-radius: 10px;
+    background: rgba(247, 251, 253, .92);
+    color: #132536;
+    font: inherit;
+}
+.found-tracking-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+.found-tracking-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(9rem, auto) auto;
+    align-items: center;
+    gap: 12px 22px;
+    min-height: 82px;
+    padding: 14px 18px;
+    border: 1px solid rgba(255, 255, 255, .94);
+    border-radius: 14px;
+    background: rgba(241, 247, 249, .8);
+    color: #132536;
+}
+.found-tracking-row small { color: #37576d; }
+.found-tracking-item, .found-tracking-place { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.found-tracking-badge {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dce8ef;
+    color: #203f54;
+    font-size: .8rem;
+    font-weight: 650;
+}
+.found-tracking-badge.is-pending { background: #fae8b6; color: #53370e; }
+.found-tracking-row .tulfms-claim-btn { margin: 0; }
+.found-pagination, .found-pagination nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.found-pagination {
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(247, 250, 251, .84);
+    color: #203e54;
+    font-size: 13px;
+}
+.found-receipt-form { display: grid; gap: 8px; margin-top: 16px; }
+.found-receipt-form label { color: #263d50; font-size: .875rem; font-weight: 650; }
+.found-receipt-form input, .found-receipt-form button { width: 100%; }
+.found-receipt-form button { justify-content: center; }
+#campus-receipt, #withdraw-item { scroll-margin-top: 110px; }
+.found-register-form .button.found-withdraw-link { color: #752d2b; border-color: #b78f8a; }
+.found-register-form .button.found-withdraw-link:hover { background: #fae7e3; }
+@media (max-width: 700px) {
+    #withdraw-item { scroll-margin-top: 172px; }
+}
+@media (max-width: 700px) {
+    .found-tracking-filters .tulfms-found-search-group { flex-basis: 100%; }
+    .found-tracking-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .found-tracking-place { grid-row: 2; }
+}
+@media (max-width: 450px) {
+    .found-workflow-tabs { width: 100%; }
+    .found-workflow-tabs a { padding-inline: 8px; font-size: .8rem; }
+    .found-tracking-row { grid-template-columns: minmax(0, 1fr); }
+    .found-tracking-row .tulfms-claim-btn { justify-self: start; }
+}
+
+.my-item-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.my-item-summary>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:1px solid rgba(255,255,255,.9);border-radius:16px;background:rgba(255,255,255,.66)}
+.my-item-summary span,.my-item-progress small{color:#466075;font-size:12px;font-weight:600}
+.my-item-summary strong{font:600 26px Georgia,serif;color:#132536}
+.my-item-card{grid-template-columns:74px minmax(0,1.3fr) minmax(120px,1fr) minmax(170px,1fr) auto auto;background:rgba(255,255,255,.78)}
+.my-item-thumb{width:74px;height:74px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:#dce8ee;color:#466075;text-align:center;font-size:10px;overflow-wrap:anywhere}
+.my-item-thumb img{width:100%;height:100%;object-fit:cover}
+.my-item-progress{display:grid;gap:8px}.my-item-progress div{display:flex;align-items:center;gap:8px;color:#264b43;font-size:11px;font-weight:600}.my-item-progress-line{flex:1;height:2px;min-width:22px;background:#95b5a9}
+@media(max-width:1000px){.my-item-card{grid-template-columns:64px minmax(0,1fr) auto}.my-item-thumb{width:64px;height:64px}.my-item-progress{grid-column:2/-1}}
+@media(max-width:600px){.my-item-summary{grid-template-columns:1fr}.my-item-card{grid-template-columns:64px minmax(0,1fr)}.my-item-progress{grid-column:1/-1}}
+
+.found-workflow-tabs{margin:0 0 20px auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(16px)}
+.found-workflow-tabs a{border:1px solid transparent;border-radius:999px;color:#1c3b52}
+.found-workflow-tabs a[aria-current="page"]{background:rgba(255,255,255,.52);border-color:rgba(255,255,255,.92);color:#132536}
+.my-status-head{align-items:flex-end;gap:16px}
+.my-status-head .found-workflow-tabs{margin:0}
+.my-item-summary>div{box-shadow:0 10px 24px rgba(19,37,54,.07)}
+.my-status-toolbar{padding:10px 12px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.78)}
+.my-status-toolbar .tulfms-found-search-group{flex:1 1 260px}
+.my-status-toolbar .tulfms-found-search{width:100%}
+.my-status-filters{display:flex;flex-wrap:wrap;gap:6px}
+.my-status-chip{padding:9px 13px;border:1px solid rgba(19,37,54,.14);border-radius:999px;background:rgba(255,255,255,.56);color:#466075;font-size:12px;font-weight:600;cursor:pointer}
+.my-status-chip.active{background:#142a3d;color:#fff;border-color:#142a3d}
+.my-item-card{gap:14px;border-radius:18px;box-shadow:0 14px 32px rgba(19,37,54,.09)}
+.my-item-card .found-tracking-item strong{font:500 17px Georgia,serif}
+.my-item-card .found-tracking-item small,.my-item-card .found-tracking-place{font-size:12px}
+.my-item-progress small{text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:700px){.my-status-head .found-workflow-tabs{margin:0;width:auto;max-width:100%}.my-status-toolbar .tulfms-found-search-group{flex-basis:100%}}
+
+/* Keep the columns of personal registration cards aligned across records. */
+@media (min-width: 1001px) {
+    .my-item-card {
+        grid-template-columns: 74px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 140px 100px;
+    }
+    .my-item-card .found-tracking-badge {
+        justify-self: end;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .my-item-card .tulfms-claim-btn {
+        width: 100px;
+        white-space: nowrap;
+    }
+}
+.my-item-card .found-tracking-item,
+.my-item-card .found-tracking-place,
+.my-item-card .my-item-progress {
+    min-width: 0;
+}
+.my-item-card .found-tracking-item strong,
+.my-item-card .found-tracking-item small,
+.my-item-card .found-tracking-place span,
+.my-item-card .my-item-progress small,
+.my-item-card .my-item-progress div > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.my-item-progress { --progress-color: #08795d; --progress-ring: rgba(8, 121, 93, .17); }
+.my-item-progress.progress-pending { --progress-color: #be760e; --progress-ring: rgba(190, 118, 14, .18); }
+.my-item-progress.progress-reserved { --progress-color: #315d99; --progress-ring: rgba(49, 93, 153, .17); }
+.my-item-progress.progress-archived { --progress-color: #667984; --progress-ring: rgba(102, 121, 132, .17); }
+.my-item-progress.progress-withdrawn { --progress-color: #a44138; --progress-ring: rgba(164, 65, 56, .17); }
+.my-item-progress .my-progress-step { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.my-item-progress .my-progress-step::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--progress-color); box-shadow: 0 0 0 3px var(--progress-ring); }
+.my-item-progress .my-progress-step.is-logged::before { background: #08795d; box-shadow: 0 0 0 3px rgba(8, 121, 93, .17); }
+.my-item-progress .my-item-progress-line { background: var(--progress-color); }
+.my-item-progress.progress-pending .my-item-progress-line { background: #c6cecc; }
+
+/* Keep search and statuses compact while allowing narrow screens to wrap. */
+.my-status-toolbar .tulfms-found-search-group {
+    flex: 1 1 230px;
+}
+.my-status-toolbar .my-status-filters {
+    flex: 0 1 auto;
+}
+.my-status-toolbar .my-status-chip {
+    padding: 8px 10px;
+}
+@media (min-width: 1001px) {
+    .my-item-card {
+        grid-template-columns: 74px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 158px 100px;
+    }
+}
+/* Highlight registration cards for pointer and keyboard navigation. */
+.my-item-card {
+    transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.my-item-card:hover,
+.my-item-card:focus-within {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, .94);
+    border-color: #fff;
+    box-shadow: 0 14px 30px rgba(19, 37, 54, .16);
+}
+.my-item-card .tulfms-claim-btn:focus-visible {
+    outline: 3px solid #456d88;
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .my-item-card { transition: none; }
+    .my-item-card:hover,
+    .my-item-card:focus-within { transform: none; }
+}
+.found-tracking-filters .tulfms-found-search-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.found-tracking-filters .tulfms-found-search {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.found-tracking-filters .tulfms-found-search-group button {
+    flex: none;
+}
+
+.tulfms-detail-col section form + form { margin-top: 12px; }
+.tulfms-detail-col section form .tulfms-btn-black,
+.tulfms-detail-col section form .tulfms-back-glass { width: 100%; justify-content: center; }
+
+/* Campus intake uses the registration card without a custody progress column. */
+@media (min-width: 1001px) {
+    .intake-item-card { grid-template-columns: 74px minmax(0, 1.3fr) minmax(0, 1fr) 158px 160px; }
+    .intake-item-card .tulfms-claim-btn { width: 160px; }
+}
+
+/* Match the Lost Report detail actions and keep text separate from controls. */
+aside.tulfms-detail-col .tulfms-glass-card > .tulfms-btn-black,
+aside.tulfms-detail-col .tulfms-glass-card > .tulfms-magnetic-btn,
+aside.tulfms-detail-col .tulfms-glass-card form .tulfms-btn-black {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #142c42;
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 12px 25px rgba(15, 32, 48, .18);
+}
+aside.tulfms-detail-col .tulfms-glass-card > .tulfms-btn-black:hover,
+aside.tulfms-detail-col .tulfms-glass-card > .tulfms-magnetic-btn:hover,
+aside.tulfms-detail-col .tulfms-glass-card form .tulfms-btn-black:hover { background: #203f57; }
+aside.tulfms-detail-col .tulfms-glass-card > p + :is(a, form) { margin-top: 16px; }
+aside.tulfms-detail-col .tulfms-glass-card form + form { margin-top: 12px; }
+aside.tulfms-detail-col .tulfms-glass-card form .tulfms-back-glass {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+aside.tulfms-detail-col .tulfms-glass-card form > label { display: block; margin-bottom: 6px; }
+aside.tulfms-detail-col .tulfms-glass-card form > textarea { box-sizing: border-box; width: 100%; margin-bottom: 10px; }
+aside.tulfms-detail-col .tulfms-glass-card :is(a, button):focus-visible { outline: 3px solid #456d88; outline-offset: 3px; }
+
+.found-registration-account { margin-bottom: 24px; }
+
+.tulfms-found-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 6px;
+}
+
+.tulfms-retention-pill.private-match {
+    background: #d7e8f5;
+    color: #204663;
+}

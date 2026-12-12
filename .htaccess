@@ -1,4 +1,3 @@
-# Module owner: Ng Shao Wei. Protect framework files when the project sits under Laragon www.
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On

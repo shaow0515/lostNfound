@@ -1,4 +1,5 @@
 <?php
+// Module owner: Ng Shao Wei.
 
 use App\Http\Requests\StoreFoundItemRequest;
 use App\Support\InputError;
@@ -95,11 +96,22 @@ function asset(string $path): string
     return $GLOBALS['foundBase'].'/'.ltrim($path, '/');
 }
 
+function foundStatusLabel(array $item): string
+{
+    return match (true) {
+        !empty($item['withdrawn']) => 'Withdrawn',
+        $item['status'] === 'pending_intake' => 'Awaiting drop-off',
+        $item['status'] === 'claimed' => 'Returned to owner',
+        $item['status'] === 'available' && !empty($item['received_at']) => 'Received by campus',
+        default => ucfirst($item['status']),
+    };
+}
+
 function foundListQuery(): array
 {
     $keys = [
         'from_list', 'q', 'category', 'location',
-        'status', 'from', 'to', 'page',
+        'status', 'from', 'to', 'page', 'intake_status', 'source',
     ];
     $query = request()->query();
     if ((request()->attributes->get('module_actor')['role'] ?? '') === 'admin'

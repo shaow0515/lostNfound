@@ -1334,33 +1334,6 @@ body.tulfms-page-signin:has(.tulfms-account-card) .tulfms-header-wrap {
   text-underline-offset: 3px;
 }
 
-.tulfms-account-card .account-type-guide {
-  color: #bec8cc;
-  font-size: 11px;
-  font-weight: 400;
-  margin-left: 5px;
-}
-
-.tulfms-account-card .account-type-button {
-  display: block;
-  width: 100%;
-  min-height: 39px;
-  padding: 8px 12px;
-  border: 1px solid #687279;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  font: inherit;
-  font-size: 13.5px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tulfms-account-card .account-type-button:focus-visible {
-  outline: 2px solid #f3c46b;
-  outline-offset: 2px;
-}
-
 /* Lost report filter controls */
 .tulfms-lost-sidebar form {
   display: flex !important;
@@ -3477,6 +3450,7 @@ body.tulfms-page-claims:has(.admin-stage) .appointment-body p {
 }
 .retention-filters .tulfms-found-chip[data-retention-status="due-soon"] { --filter-rgb: 209, 158, 48; --filter-ink: #5c3b06; }
 .retention-filters .tulfms-found-chip[data-retention-status="overdue"] { --filter-rgb: 195, 83, 82; --filter-ink: #682623; }
+.retention-filters .tulfms-found-chip[data-retention-status="claimed"] { --filter-rgb: 35, 126, 103; --filter-ink: #134c3c; }
 .retention-filters .tulfms-found-chip[data-retention-status="archived"] { --filter-rgb: 115, 124, 133; --filter-ink: #2f3c45; }
 .retention-filters .tulfms-found-chip:is(.active, :hover, :focus-visible) {
   background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(var(--filter-rgb),.32)) !important;

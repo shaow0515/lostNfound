@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Business logic shared by pages and API queries.
+// Module owner: Ng Shao Wei.
+
 namespace App\Services;
 
 use App\Models\FoundItem;
@@ -17,15 +18,56 @@ class FoundItemService
         private FoundItemRepository $repository,
     ) {}
 
-    public function find(string $id): array
+    private array $reportContexts = [];
+    private array $claimProgress = [];
+
+    public function claimFor(string $itemId, string $claimantId): ?array
     {
-        return (new FoundItem($this->repository->find($id)))->toArray();
+        if (!\Shared\Settings::enabled() || $claimantId === '') { return null; }
+        if (!array_key_exists($claimantId, $this->claimProgress)) {
+            try {
+                $this->claimProgress[$claimantId] = (new \Shared\TeamApi())->claimProgress($claimantId);
+            } catch (\RuntimeException) {
+                abort(503, 'Claim progress is temporarily unavailable. Please try again shortly.');
+            }
+        }
+        return $this->claimProgress[$claimantId][$itemId] ?? null;
+    }
+
+    private function visibility(array $item): array
+    {
+        $item['private_match'] = !empty($item['lost_report_id']) && empty($item['public_release']);
+        if (!empty($item['lost_report_id']) && \Shared\Settings::enabled()) {
+            $report = (string) $item['lost_report_id'];
+            if (!array_key_exists($report, $this->reportContexts)) {
+                try {
+                    $response = (new \Shared\TeamApi())->request(\Shared\Settings::teamUrl('api/lost-reports', [
+                        'reportId' => $report, 'context' => '1', 'requestID' => bin2hex(random_bytes(12)),
+                    ]));
+                    $this->reportContexts[$report] = $response['data'];
+                } catch (\Throwable) {
+                    $this->reportContexts[$report] = [];
+                }
+            }
+            $context = $this->reportContexts[$report];
+            $item['linked_claimant_id'] = (string) ($context['claimantId'] ?? '');
+            $item['linked_rejected'] = in_array((string) $item['id'], $context['dismissed'] ?? [], true);
+            $item['private_match'] = empty($item['public_release']) && !in_array((string) $item['id'], $context['dismissed'] ?? [], true);
+        }
+        return $item;
+    }
+
+    public function find(string $id, bool $includePrivate = true): array
+    {
+        $item = $this->visibility((new FoundItem($this->repository->find($id)))->toArray());
+        abort_if(!$includePrivate && (!empty($item['withdrawn']) || !empty($item['private_match']) || in_array($item['status'], ['pending_intake', 'archived'], true)), 404);
+        return $item;
     }
 
     public function all(): array
     {
         $items = array_map(
-            fn($item) => (new FoundItem($item))->toArray(),
+            fn($item) => $this->visibility((new FoundItem($item))->toArray()),
             $this->repository->all(),
         );
         usort(
@@ -38,17 +80,39 @@ class FoundItemService
     public function filter(
         array $filters,
         bool $unclaimed = false,
+        ?string $viewerId = null,
     ): array {
+        $claimedIds = [];
+        if ($unclaimed && ($filters['status'] ?? '') === 'claimed') {
+            try { $claimedIds = array_fill_keys((new \Shared\TeamApi())->claimedItemIds(), true); }
+            catch (\RuntimeException) { abort(503, 'Claimed item information is temporarily unavailable. Please try again shortly.'); }
+        }
         return array_values(
             array_filter($this->all(), function (array $item) use (
                 $filters,
                 $unclaimed,
+                $claimedIds,
+                $viewerId,
             ) {
+                $myWithdrawn = !$unclaimed && ($filters['status'] ?? '') === 'withdrawn';
+                if ($myWithdrawn) {
+                    if ($viewerId === null || $viewerId === '' || empty($item['withdrawn']) || (string)$item['owner_id'] !== $viewerId) { return false; }
+                } elseif ($item['status'] === 'pending_intake' || (!$unclaimed && (!empty($item['withdrawn']) || !empty($item['private_match']) || in_array($item['status'], ['archived', 'claimed', 'reserved'], true)))) {
+                    return false;
+                }
+                if ($unclaimed) {
+                    $onlyWithdrawn = ($filters['status'] ?? '') === 'withdrawn';
+                    if (!empty($item['withdrawn']) !== $onlyWithdrawn) { return false; }
+                }
                 if (
                     $unclaimed &&
                     !in_array(
                         $item['status'],
-                        ['available', 'archived'],
+                        match ($filters['status'] ?? '') {
+                            'claimed' => ['available', 'archived', 'claimed'],
+                            'reserved' => ['reserved'],
+                            default => ['available', 'archived', 'reserved'],
+                        },
                         true,
                     )
                 ) {
@@ -78,9 +142,10 @@ class FoundItemService
                 $status = $filters['status'] ?? '';
                 $matchesStatus = match ($status) {
                     '' => true,
+                    'withdrawn' => !empty($item['withdrawn']),
+                    'claimed' => $unclaimed ? isset($claimedIds[(string)$item['id']]) : $item['status'] === 'claimed',
                     'overdue' => $item['overdue'],
-                    'due-soon' => $unclaimed &&
-                        $item['status'] === 'available' &&
+                    'due-soon' => $item['status'] === 'available' &&
                         $item['days_remaining'] >= 0 &&
                         $item['days_remaining'] <= self::DUE_SOON_DAYS,
                     default => $item['status'] === $status,
@@ -164,15 +229,22 @@ class FoundItemService
         array $data,
         array $files,
         array $actor,
+        ?string $lostReportId = null,
     ): array {
-        unset($data['photos']);
+        $ownerId = $actor['role'] === 'admin' ? ($data['registration_owner_id'] ?? $actor['id']) : $actor['id'];
+        unset($data['photos'], $data['registration_owner_id']);
+        $requiresReceipt = $actor['role'] !== 'admin';
         $photos = $this->savePhotos($files);
         $now = now()->toIso8601String();
         $item = array_merge($data, [
             'colour' => $data['colour'] ?? '',
             'id' => newRecordId(),
-            'owner_id' => (string) $actor['id'],
-            'status' => 'available',
+            'owner_id' => (string) $ownerId,
+            'status' => $requiresReceipt ? 'pending_intake' : 'available',
+            'campus_receipt_pending' => $requiresReceipt,
+            'community_submission' => $requiresReceipt,
+            'received_at' => $requiresReceipt ? null : $now,
+            'lost_report_id' => $lostReportId,
             'photos' => $photos,
             'version' => 1,
             'retain_until' => CarbonImmutable::parse(
@@ -186,7 +258,7 @@ class FoundItemService
             'archive_reason' => null,
             'history' => [
                 [
-                    'action' => 'Found item registered',
+                    'action' => $requiresReceipt ? 'Found item submitted for campus receipt' : 'Found item registered at campus',
                     'by' => $actor['name'],
                     'at' => $now,
                 ],
@@ -198,7 +270,44 @@ class FoundItemService
             $this->deletePhotos($photos);
             throw $exception;
         }
+        if (!$requiresReceipt) {
+            FoundItemNotifications::changed($saved, 'found.registered');
+        } elseif (!empty($saved['lost_report_id'])) {
+            \Shared\NotificationPublisher::send('matching', 'matching.finder_submitted', 'lost_report', (string) $saved['lost_report_id'], (string) $saved['id']);
+        }
+        return $saved;
+    }
+
+    public function publish(string $id, int $version, string $reason, array $actor): void
+    {
+        $this->repository->update($id, $version, function (array $item) use ($reason, $actor): array {
+            abort_unless($item['status'] === 'available' && empty($item['withdrawn']), 409, 'Only received, available items can be published.');
+            $item['public_release'] = true;
+            $item['history'][] = ['action' => 'Opened to campus catalogue: ' . $reason, 'by' => $actor['name'], 'at' => now()->toIso8601String()];
+            return $item;
+        });
+    }
+
+    public function receive(string $id, int $version, string $storageLocation, array $actor): array
+    {
+        $saved = $this->repository->update($id, $version, function (array $item) use ($storageLocation, $actor) {
+            abort_unless($item['status'] === 'pending_intake', 409, 'This item is no longer awaiting campus receipt.');
+            $now = now();
+            $item['status'] = 'available';
+            $item['campus_receipt_pending'] = false;
+            $item['storage_location'] = $storageLocation;
+            $item['updated_at'] = $item['received_at'] = $now->toIso8601String();
+            $item['history'][] = [
+                'action' => 'Campus receipt confirmed',
+                'by' => $actor['name'],
+                'at' => $item['received_at'],
+            ];
+            return $item;
+        });
         FoundItemNotifications::changed($saved, 'found.registered');
+        if (!empty($saved['lost_report_id'])) {
+            \Shared\NotificationPublisher::send('matching', 'matching.item_received', 'lost_report', (string) $saved['lost_report_id'], (string) $saved['id']);
+        }
         return $saved;
     }
 
@@ -242,9 +351,9 @@ class FoundItemService
                 array $item,
             ) use ($data, $newPhotos, $kept, $actor) {
                 abort_unless(
-                    $item['status'] === 'available',
+                    in_array($item['status'], ['available', 'pending_intake'], true),
                     409,
-                    'Only available items can be edited.',
+                    'Only available items and items awaiting receipt can be edited.',
                 );
                 $item = array_merge($item, $data);
                 $item['colour'] = $data['colour'] ?? '';
@@ -272,7 +381,9 @@ class FoundItemService
                 fn($p) => in_array($p['id'], $removedIds, true),
             ),
         );
-        FoundItemNotifications::changed($item, 'found.updated');
+        if ($item['status'] === 'available') {
+            FoundItemNotifications::changed($item, 'found.updated');
+        }
         return $item;
     }
 
@@ -281,27 +392,32 @@ class FoundItemService
         int $version,
         string $reason,
         array $actor,
+        bool $withdraw = false,
     ): array {
         $saved = $this->repository->update($id, $version, function (
             array $item,
-        ) use ($reason, $actor) {
-            abort_unless(
-                (new FoundItem($item))->toArray()['overdue'],
-                409,
-                'Only overdue, available items can be archived.',
-            );
+        ) use ($reason, $actor, $withdraw) {
+            $eligible = $withdraw
+                ? in_array($item['status'], ['available', 'pending_intake'], true)
+                : (new FoundItem($item))->toArray()['overdue'];
+            abort_unless($eligible, 409, $withdraw
+                ? 'Only available items and items awaiting receipt can be withdrawn.'
+                : 'Only overdue, available items can be archived.');
             $item['status'] = 'archived';
+            $item['withdrawn'] = $withdraw;
             $item['archived_at'] = now()->toIso8601String();
             $item['updated_at'] = $item['archived_at'];
             $item['archive_reason'] = $reason;
             $item['history'][] = [
-                'action' => 'Archived: ' . $reason,
+                'action' => ($withdraw ? 'Withdrawn: ' : 'Archived: ') . $reason,
                 'by' => $actor['name'],
                 'at' => $item['updated_at'],
             ];
             return $item;
         });
-        FoundItemNotifications::changed($saved, 'unclaimed.archived');
+        if (empty($saved['campus_receipt_pending'])) {
+            FoundItemNotifications::changed($saved, 'unclaimed.archived');
+        }
         return $saved;
     }
 
@@ -319,7 +435,8 @@ class FoundItemService
                 409,
                 'Only archived records can be restored.',
             );
-            $item['status'] = 'available';
+            $item['status'] = empty($item['campus_receipt_pending']) ? 'available' : 'pending_intake';
+            unset($item['withdrawn']);
             $item['archived_at'] = null;
             $item['archive_reason'] = null;
             $item['updated_at'] = now()->toIso8601String();
@@ -331,7 +448,9 @@ class FoundItemService
             // Preserve the original deadline: restoration does not restart retention.
             return $item;
         });
-        FoundItemNotifications::changed($saved, 'unclaimed.restored');
+        if ($saved['status'] === 'available') {
+            FoundItemNotifications::changed($saved, 'unclaimed.restored');
+        }
         return $saved;
     }
 }

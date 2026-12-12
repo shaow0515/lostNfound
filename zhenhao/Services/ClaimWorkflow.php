@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -27,6 +28,7 @@ use App\Patterns\Command\ClaimCommand;
 use App\Patterns\Command\ClaimCommandInvoker;
 use App\Patterns\Command\ConfirmHandoverCommand;
 use App\Patterns\Command\RejectClaimCommand;
+use App\Patterns\Command\CancelApprovalCommand;
 use InvalidArgumentException;
 use DomainException;
 use Throwable;
@@ -66,6 +68,7 @@ class ClaimWorkflow
     {
         // These requests expose status availability without executing or storing anything.
         return [
+            new CancelApprovalCommand($this, ''),
             new BeginReviewCommand($this),
             new ApproveClaimCommand($this, ''),
             new RejectClaimCommand($this, ''),
@@ -86,6 +89,11 @@ class ClaimWorkflow
     public function can(string $action): bool
     {
         return in_array($action, $this->allowedActions(), true);
+    }
+
+    public function cancelApproval(string $reason): void
+    {
+        $this->invoker->execute(new CancelApprovalCommand($this, $reason));
     }
 
     public function beginReview(?string $remarks = null): void

@@ -1,5 +1,6 @@
 <?php
 // Module owner: Ng Shao Wei.
+
 namespace App\Http\Requests;
 
 class UpdateFoundItemRequest extends StoreFoundItemRequest

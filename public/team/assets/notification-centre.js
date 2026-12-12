@@ -29,14 +29,14 @@
   const list = centre.querySelector('[data-notification-list]');
   const pagination = centre.querySelector('[data-notification-pagination]');
   const feedback = centre.querySelector('[data-notification-feedback]');
+  const status = centre.querySelector('[data-notification-status]');
   const markAll = centre.querySelector('[data-mark-all]');
   const csrf = centre.querySelector('input[name="csrf"]')?.value;
   let currentPage = 1;
 
-  const showFeedback = (message, error = false) => {
-    feedback.textContent = message;
-    feedback.classList.toggle('error', error);
+  const showError = message => {
     feedback.hidden = false;
+    feedback.textContent = message;
   };
   const formatTime = value => {
     if (!value) return 'Unknown time';
@@ -62,17 +62,28 @@
     body: new URLSearchParams({...fields, csrf}),
   });
   const markOne = async (notification, row, action) => {
+    row.querySelector('.notification-item-error')?.remove();
+    const restoreFocus = document.activeElement === action;
     action.disabled = true;
     try {
       await post(centre.dataset.readUrl, {notificationId: notification.notificationId, requestID: `read-${notification.notificationId}`});
       row.classList.remove('unread');
-      row.querySelector('.notification-indicator')?.remove();
+      row.querySelector('.notification-meta').textContent = 'Read';
       action.remove();
-      showFeedback('Notification marked as read.');
+      if (restoreFocus && document.activeElement === document.body) {
+        row.focus();
+      }
       updateUnreadCount();
     } catch (error) {
       action.disabled = false;
-      showFeedback(error.message, true);
+      const message = document.createElement('div');
+      message.className = 'notification-feedback notification-item-error';
+      message.setAttribute('role', 'alert');
+      row.append(message);
+      message.textContent = error.message;
+      if (restoreFocus && document.activeElement === document.body) {
+        action.focus();
+      }
     }
   };
   const render = payload => {
@@ -88,6 +99,7 @@
     } else {
       notifications.forEach(notification => {
         const row = document.createElement('article');
+        row.tabIndex = -1;
         row.className = `notification-item${notification.readAt ? '' : ' unread'}`;
         const copy = document.createElement('div');
         copy.className = 'notification-copy';
@@ -105,12 +117,13 @@
         message.textContent = notification.message;
         copy.append(meta, title, message);
         const side = document.createElement('div');
+        side.className = 'notification-side';
         const time = document.createElement('time');
         time.dateTime = notification.createdAt || '';
         time.textContent = formatTime(notification.createdAt || notification.deliveredAt);
         side.append(time);
         if (!notification.readAt) {
-          const action = button('Mark as read', 'button secondary notification-action');
+          const action = button('Mark as read', 'notification-action');
           action.addEventListener('click', () => markOne(notification, row, action));
           side.append(action);
         }
@@ -136,6 +149,8 @@
   };
   const load = async (page = 1) => {
     currentPage = page;
+    feedback.hidden = true;
+    markAll.disabled = true;
     list.setAttribute('aria-busy', 'true');
     list.replaceChildren(Object.assign(document.createElement('div'), {className: 'notification-loading', textContent: 'Loading notifications…'}));
     try {
@@ -143,18 +158,22 @@
       render(await request(`${centre.dataset.historyUrl}${separator}page=${page}&limit=20`));
     } catch (error) {
       list.setAttribute('aria-busy', 'false');
-      list.replaceChildren(Object.assign(document.createElement('div'), {className: 'notification-empty', textContent: 'Notifications could not be loaded.'}));
-      showFeedback(error.message, true);
+      list.replaceChildren();
+      showError(error.message);
     }
   };
   markAll.addEventListener('click', async () => {
+    feedback.hidden = true;
+    status.textContent = '';
     markAll.disabled = true;
     try {
       const payload = await post(centre.dataset.readAllUrl, {requestID: `read-all-${Date.now()}`});
-      showFeedback(payload.data.markedRead ? `${payload.data.markedRead} notification(s) marked as read.` : 'There were no unread notifications.');
+      status.textContent = payload.data.markedRead
+        ? 'All notifications are read.'
+        : 'There were no unread notifications.';
       await Promise.all([load(currentPage), updateUnreadCount()]);
     } catch (error) {
-      showFeedback(error.message, true);
+      showError(error.message);
       markAll.disabled = false;
     }
   });

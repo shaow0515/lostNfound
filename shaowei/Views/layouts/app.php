@@ -1,3 +1,4 @@
+<?php // Module owner: Ng Shao Wei. ?>
 <!doctype html>
 <html lang="en">
 
@@ -75,7 +76,7 @@
                 if (str_contains($content, 'found-register-form')) {
                     $globalErrors = [];
                     foreach ($errors->getMessages() as $field => $messages) {
-                        if (in_array($field, ['name', 'colour', 'category', 'description', 'found_date', 'location', 'location_detail', 'storage_location', 'photos'], true) || str_starts_with($field, 'photos.')) continue;
+                        if (in_array($field, ['name', 'colour', 'category', 'description', 'found_date', 'location', 'location_detail', 'storage_location', 'photos', 'user_name', 'user_email'], true) || str_starts_with($field, 'photos.')) continue;
                         foreach ($messages as $message) $globalErrors[] = $message;
                     }
                 }

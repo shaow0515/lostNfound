@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -82,6 +83,7 @@ class ClaimController extends Controller
     public function create(Request $request, string $foundItemId): Response
     {
         $user = $this->currentUser();
+        $this->authorize(!$user->isAdmin(), 'Administrators cannot submit ownership claims.');
         $itemId = (int) $foundItemId;
 
         if ($itemId <= 0) {
@@ -104,6 +106,10 @@ class ClaimController extends Controller
             return $this->redirect('/found-items');
         }
 
+        if (!empty($item['linkedReportId']) && (int) ($item['linkedClaimantId'] ?? 0) === (int) $user->id) {
+            return Response::redirect(\Shared\Settings::publicUrl('/found-items/' . $itemId . '?from_list=report'));
+        }
+
         $existing = OwnershipClaim::query()
             ->where('found_item_id', $itemId)
             ->where('claimant_id', $user->id)
@@ -122,16 +128,31 @@ class ClaimController extends Controller
         ]);
     }
 
+    public function fromReport(Request $request, string $foundItemId): Response
+    {
+        $user = $this->currentUser();
+        $this->authorize(!$user->isAdmin(), 'Administrators cannot submit ownership claims.');
+        try {
+            $claim = (new ClaimService())->submitReport($user, (int) $foundItemId);
+            $this->flashSuccess('Claim submitted using your existing Lost Report.');
+            return $this->redirect('/claims/' . $claim->claim_reference);
+        } catch (DomainException|IntegrationException $error) {
+            $this->flashError($error->getMessage());
+            return Response::redirect(\Shared\Settings::publicUrl('/found-items/' . (int) $foundItemId . '?from_list=report'));
+        }
+    }
+
     public function store(Request $request): Response
     {
         $user = $this->currentUser();
+        $this->authorize(!$user->isAdmin(), 'Administrators cannot submit ownership claims.');
         $foundItemId = (int) $request->integer('found_item_id');
 
         $validator = Validator::make($request->all(), [
             'found_item_id' => 'required|integer|min:1',
-            'claimant_description' => 'required|string|min:20|max:2000',
-            'proof_details' => 'required|string|min:30|max:3000',
-            'lost_date' => 'nullable|date|before_or_equal:today',
+            'claimant_description' => 'required|string|min:10|max:2000',
+            'proof_details' => 'required|string|min:10|max:3000',
+            'lost_date' => 'nullable|date_format:Y-m-d|before_or_equal:today|after_or_equal:' . \Shared\DateWindow::earliest()->format('Y-m-d'),
             'lost_location' => 'nullable|string|max:150',
             'contact_phone' => 'required|string|phone|max:30',
         ]);

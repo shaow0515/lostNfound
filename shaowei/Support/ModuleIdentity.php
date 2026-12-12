@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Local demo adapter; Lim owns production authentication.
+// Module owner: Ng Shao Wei.
+
 namespace App\Support;
 
 

@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Swap this binding for an ORM repository in the database phase.
+// Module owner: Ng Shao Wei.
+
 namespace App\Repositories;
 
 interface FoundItemRepository

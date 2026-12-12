@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Practical 5 REST consumer style: cURL + json_decode.
+// Module owner: Ng Shao Wei.
+
 namespace App\Integrations;
 
 use App\Support\DemoRecords;

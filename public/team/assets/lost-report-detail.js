@@ -69,7 +69,9 @@
 
     modal.querySelectorAll('[data-lrd-modal-cancel]').forEach((el) => el.addEventListener('click', closeModal));
     modalConfirm.addEventListener('click', () => {
+      if (allowSubmit) return;
       allowSubmit = true;
+      modalConfirm.disabled = true;
       wForm.submit();
     });
     document.addEventListener('keydown', (e) => {

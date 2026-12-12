@@ -1,4 +1,4 @@
-Module owner: Liew Zheng Hao - Module 4
+Module owner: Liew Zheng Hao.
 
 zhenhao/
   Controllers/       Claim screens and exposed claim APIs

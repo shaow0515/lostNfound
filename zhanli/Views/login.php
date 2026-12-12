@@ -21,19 +21,13 @@
 
     <form action="<?= esc(url('login')) ?>" method="post">
       <?= csrf() ?>
-      <label for="identifier">Email or Username</label>
+      <label for="identifier">Email or User ID</label>
       <input id="identifier" name="identifier" value="<?= esc($identifier) ?>" autocomplete="username"
         placeholder="example@student.tarc.edu.my" title="You can also sign in with your User ID" required>
 
       <label for="password">Password</label>
       <input id="password" type="password" name="password" autocomplete="current-password"
         placeholder="••••••••" required>
-
-      <label for="signin_role_view">Account Type <span class="account-type-guide">Click to switch</span></label>
-      <button type="button" id="signin_role_view" class="account-type-button"
-        aria-label="Account Type" aria-pressed="false" aria-describedby="account-type-value">
-        <span id="account-type-value">Student</span>
-      </button>
 
       <button class="tulfms-btn-gold" type="submit">Sign In</button>
     </form>

@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Claim details page shared by claimants and administrators.
@@ -8,9 +9,16 @@
  */
 
 $isAdminView = is_admin();
+$sourceReportId = null;
+if (preg_match('/^Claim submitted from original Lost Report #([1-9][0-9]*)\./', (string) $claim->proof_details, $sourceReport)) {
+    $sourceReportId = $sourceReport[1];
+}
+$backHref = $sourceReportId
+    ? \Shared\Settings::teamUrl('reports/show', ['id' => $sourceReportId])
+    : url($isAdminView ? '/admin/claims' : '/claims');
 ?>
-<a class="tulfms-back-arrow" href="<?= e(url($isAdminView ? '/admin/claims' : '/claims')) ?>"
-   aria-label="<?= $isAdminView ? 'Back to claim queue' : 'Back to my claims' ?>"></a>
+<a class="tulfms-back-arrow" href="<?= e($backHref) ?>"
+   aria-label="<?= $sourceReportId ? 'Back to my lost report' : ($isAdminView ? 'Back to claim queue' : 'Back to my claims') ?>"></a>
 
 <div class="page-head">
     <div>

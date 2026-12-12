@@ -1,11 +1,15 @@
 <?php
-// Module owner: Ng Shao Wei. Server-side validation accompanies HTML validation.
+// Module owner: Ng Shao Wei.
+
 namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
+use Shared\DateWindow;
 
 class StoreFoundItemRequest
 {
+
+    public function __construct(private readonly ?string $savedFoundDate = null) {}
 
     public function rules(): array
     {
@@ -28,9 +32,16 @@ class StoreFoundItemRequest
             ],
             'location_detail' => ['required', 'string', 'max:200'],
             'found_date' => [
+                'bail',
                 'required',
+                'string',
                 'date_format:Y-m-d',
                 'before_or_equal:today',
+                function (string $attribute, string $value, \Closure $fail): void {
+                    if ($value !== $this->savedFoundDate && !DateWindow::containsRecentDate($value)) {
+                        $fail('Choose a found date within the last ' . DateWindow::DAYS . ' days.');
+                    }
+                },
             ],
             'storage_location' => ['required', 'string', 'max:160'],
             'photos' => ['nullable', 'array', 'max:5'],

@@ -1923,3 +1923,72 @@ hr {
     .card { box-shadow: none; border-color: #ccc; break-inside: avoid; }
     .badge { border: 1px solid #999; }
 }
+
+
+#claim-confirmation {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    overflow: auto;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: clamp(20px, 5vw, 28px);
+    border: 1px solid rgba(240, 192, 102, .46);
+    border-radius: 18px;
+    background: #14212b;
+    color: #f8f4ec;
+    box-shadow: 0 22px 64px rgba(0, 0, 0, .46);
+}
+
+.claim-confirm-dialog::backdrop {
+    background: rgba(5, 11, 17, .72);
+    backdrop-filter: blur(3px);
+}
+
+.claim-confirm-dialog h2 {
+    margin: 0 0 8px;
+    color: #f3c46b;
+    font: 600 1.5rem/1.25 Georgia, serif;
+}
+
+.claim-confirm-dialog p {
+    margin: 0;
+    color: #e8e0d0;
+}
+
+.claim-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+body.tulfms-page-claims .claim-confirm-actions .claim-confirm-danger {
+    background: #6a2434 !important;
+    color: #ffe6e6 !important;
+    border: 1px solid #dc8790 !important;
+}
+
+body.tulfms-page-claims .claim-confirm-actions .claim-confirm-danger:hover {
+    background: #8b3044 !important;
+}
+
+.claim-confirm-actions .btn:focus-visible {
+    outline: 2px solid #f5d795;
+    outline-offset: 3px;
+}
+
+body.tulfms-page-claims .form .error-text,
+body.tulfms-page-claims .tulfms-claim-form .tulfms-dark-err {
+    color: #ff9fa4;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+body.tulfms-page-claims form[data-inline-validation] [aria-invalid="true"],
+body.tulfms-page-claims form[data-inline-validation] .input-error,
+body.tulfms-page-claims form[data-inline-validation] .is-error {
+    border-color: #e48b95 !important;
+}

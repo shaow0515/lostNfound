@@ -12,7 +12,12 @@ class NotificationApiController
 {
     public static function respond(array $payload, int $http = 200): never
     {
-        http_response_code($http);
+        // Apache needs an explicit status line for the nonstandard 419 code.
+        if ($http === 419) {
+            header(($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1') . ' 419 Page Expired', true, 419);
+        } else {
+            http_response_code($http);
+        }
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode($payload + ['timeStamp' => date('Y-m-d H:i:s')], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         exit;
@@ -56,7 +61,14 @@ class NotificationApiController
             || !preg_match('/^[A-Za-z0-9 ._:-]{1,100}$/D', $occurrence))) {
             throw new HttpException(422, 'Invalid notification occurrence.');
         }
-        $counts = (new NotificationService())->broadcast($data, $sourceModule, $occurrence, $legacy);
+        if (in_array($event, ['matching.finder_submitted', 'matching.item_received'], true)) {
+            if ($occurrence === null || !ctype_digit($occurrence)) {
+                throw new HttpException(422, 'A found item reference is required.');
+            }
+            $counts = (new NotificationService())->notifyReportOwner($data, $sourceModule);
+        } else {
+            $counts = (new NotificationService())->broadcast($data, $sourceModule, $occurrence, $legacy);
+        }
         self::respond([
             'status' => 'S', 'requestID' => $data['request_id'],
             'duplicate' => $counts['created'] === 0 && $counts['duplicates'] > 0, 'data' => $counts,
@@ -77,6 +89,8 @@ class NotificationApiController
             ],
             ['matching', 'lost_report'] => [
                 'matching.potential_match' => 'A potential item match was identified',
+                'matching.finder_submitted' => 'Someone reported finding an item related to your report',
+                'matching.item_received' => 'Campus received an item related to your report',
             ],
             ['unclaimed_items', 'found_item'] => [
                 'unclaimed.retention_due' => 'A found item reached its retention deadline',

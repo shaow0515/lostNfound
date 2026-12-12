@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 $claims = $pagination['items'] ?? [];
 $stepOrder = [
     'submitted' => 1,
@@ -57,7 +58,7 @@ $stepLabels = ['Submitted', 'Under Review', 'Approved', 'Collection Arranged', '
               <a href="<?= e(url('/claims/' . $claim->claim_reference)) ?>" style="display:block;font-size:15.5px;font-weight:600;color:#f4f6f9;margin-bottom:6px;">Claim #<?= e($claim->claim_reference) ?> - <?= e($claim->item_name) ?></a>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <span class="badge <?= e(status_badge_class($claim->status)) ?>"><?= e(status_label($claim->status)) ?></span>
-                <span style="font-size:12px;color:rgba(216,224,234,0.72);">📍 <?= e($claim->found_location) ?> · <?= e(format_datetime($claim->created_at)) ?></span>
+                <span style="font-size:12px;color:rgba(216,224,234,0.72);"><?= e($claim->found_location) ?> · <?= e(format_datetime($claim->created_at)) ?></span>
               </div>
             </div>
           </div>

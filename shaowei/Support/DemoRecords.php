@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Entirely synthetic, relative-date demonstration records.
+// Module owner: Ng Shao Wei.
+
 namespace App\Support;
 
 class DemoRecords

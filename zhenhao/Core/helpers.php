@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -15,6 +16,8 @@ use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Session;
 use App\Integration\NotificationInbox;
+
+require_once dirname(__DIR__, 2) . '/shared/DateWindow.php';
 
 function base_path(string $path = ''): string
 {

@@ -1,5 +1,6 @@
 <?php
 // Module owner: Ng Shao Wei.
+
 namespace App\Http\Controllers;
 use App\Integrations\LostItemApiClient;
 use App\Services\FoundItemService;
@@ -20,7 +21,7 @@ class ItemMatchingController
         $request->validate([
             'strategy' => ['nullable', 'in:balanced,strict'],
         ]);
-        $item = $items->find($id);
+        $item = $items->find($id, includePrivate: false);
         $strategy = $request->input('strategy', 'balanced');
         $service = new ItemMatchingService(
             new AttributeMatchingStrategy(),

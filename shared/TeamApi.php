@@ -8,13 +8,17 @@ use RuntimeException;
 
 final class TeamApi
 {
-    public function request(string $url, ?array $payload = null, ?string $bearer = null): array
+    public function request(string $url, ?array $payload = null, ?string $bearer = null, ?string $module = null): array
     {
         $client = curl_init($url);
         $headers = [
             'Accept: application/json',
             'Authorization: Bearer ' . ($bearer ?? Settings::serviceKey()),
         ];
+        if ($module !== null) {
+            $headers[] = 'X-Module: ' . $module;
+            $headers[] = 'X-API-Key: ' . ($bearer ?? Settings::serviceKey());
+        }
         $options = [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3,
@@ -69,6 +73,20 @@ final class TeamApi
         } finally {
             curl_close($client);
         }
+    }
+
+    public function claimedItemIds(): array
+    {
+        return $this->request(Settings::claimUrl('/api/internal/claimed-items') . '?' . http_build_query([
+            'requestID' => bin2hex(random_bytes(12)), 'timestamp' => gmdate('c'),
+        ]), null, null, 'module2')['data'];
+    }
+
+    public function claimProgress(string $claimantId): array
+    {
+        return $this->request(Settings::claimUrl('/api/internal/progress') . '?' . http_build_query([
+            'claimantId' => $claimantId, 'requestID' => bin2hex(random_bytes(12)), 'timestamp' => gmdate('c'),
+        ]), null, null, 'module2')['data'];
     }
 
     public function lostReports(): array

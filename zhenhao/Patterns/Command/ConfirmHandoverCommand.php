@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS - Module 4: request to record a successful item handover.
@@ -57,6 +58,10 @@ class ConfirmHandoverCommand extends AbstractClaimCommand
 
         if ($timestamp > time() + 60) {
             throw new DomainException('The handover date and time cannot be in the future.');
+        }
+
+        if ($timestamp < \Shared\DateWindow::earliest()->getTimestamp()) {
+            throw new DomainException('Choose a handover date within the last ' . \Shared\DateWindow::DAYS . ' days.');
         }
 
         if (mb_strlen($remarks) > 1000) {

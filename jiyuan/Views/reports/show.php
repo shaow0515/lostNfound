@@ -1,4 +1,5 @@
 <?php
+// Module owner: Yang Ji Yuan.
 use Shared\Settings;
 
 $reportCode = 'REPORT #' . str_pad((string) $report->id, 4, '0', STR_PAD_LEFT);
@@ -116,7 +117,7 @@ try {
           <p class="lrd-desc preserve-lines"><?= esc($report->description) ?></p>
         </section>
 
-        <?php if ($owner && $report->withdrawal_reason): ?>
+        <?php if (($owner || $admin) && $report->withdrawal_reason): ?>
           <section class="lrd-withdrawal-box" aria-label="Withdrawal reason">
             <span class="lrd-withdrawal-kicker">WITHDRAWAL REASON</span>
             <p class="preserve-lines"><?= esc($report->withdrawal_reason) ?></p>
@@ -127,14 +128,19 @@ try {
 
     <!-- Right Sticky Sidebar -->
     <aside class="lrd-sidebar">
-      <?php if ($owner): ?>
+      <?php if ($owner || $admin): ?>
         <section class="lrd-card lrd-side-card tint-navy-soft" data-lrd-reveal>
-          <span class="lrd-side-kicker">YOUR REPORT</span>
-          <h2>Manage this report</h2>
+          <span class="lrd-side-kicker"><?= $admin ? 'REPORT ADMINISTRATION' : 'YOUR REPORT' ?></span>
+          <h2><?= $reportClaim && !$admin ? 'Your ownership claim' : 'Manage this report' ?></h2>
 
-          <?php if ($report->state()->canEdit()): ?>
-            <p class="lrd-side-sub">Update item details if you remember more clues, or withdraw once recovered.</p>
-            <a class="lrd-btn lrd-btn-primary" href="<?= esc(url('reports/edit', ['id' => $report->id])) ?>">Edit report</a>
+          <?php if ($reportClaim && !$admin): ?>
+            <p class="lrd-side-sub">Your claim has been submitted. Report details are locked during verification.</p>
+            <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::claimUrl('/claims/' . rawurlencode($reportClaim['reference']) . '/status')) ?>">Check status</a>
+          <?php elseif ($report->state()->canEdit() || ($admin && !in_array($report->status, ['Withdrawn', 'Recovered'], true))): ?>
+            <p class="lrd-side-sub"><?= $admin ? 'Withdraw this report from campus listings. Its record and activity history will be retained.' : 'Update item details if you remember more clues, or withdraw once recovered.' ?></p>
+            <?php if (($owner || $admin) && !$reportClaim && $report->state()->canEdit()): ?>
+              <a class="lrd-btn lrd-btn-primary" href="<?= esc(url('reports/edit', ['id' => $report->id])) ?>">Edit report</a>
+            <?php endif; ?>
 
             <details class="lrd-withdraw-drawer">
               <summary>
@@ -142,22 +148,50 @@ try {
                 <span class="lrd-chevron" aria-hidden="true">▾</span>
               </summary>
               <div class="lrd-withdraw-body">
-                <p class="lrd-withdraw-hint">It will stop appearing in campus searches and the matching API. Your record will remain here.</p>
                 <form id="lrdWithdrawForm" method="post" action="<?= esc(url('reports/withdraw', ['id' => $report->id])) ?>">
                   <?= csrf() ?>
                   <label class="lrd-label" for="reason">Reason for withdrawal</label>
-                  <textarea class="lrd-textarea" id="reason" name="reason" rows="3" minlength="5" maxlength="500" required placeholder="e.g. I found my item at home."></textarea>
+                  <textarea class="lrd-textarea" id="reason" name="reason" rows="3" minlength="5" maxlength="500" required placeholder="Enter the reason for withdrawing this report."></textarea>
                   <button type="submit" class="lrd-btn lrd-btn-danger">Confirm withdrawal</button>
                 </form>
               </div>
             </details>
           <?php else: ?>
             <div class="lrd-closed-note">
-              This report is withdrawn and can no longer be edited. It remains available in My Reports.
+              <?= esc(match ($report->status) { 'In progress' => 'A claim has been approved. Follow its progress in Claims item.', 'Recovered' => 'The item has been returned to its owner.', default => 'This report is withdrawn and remains available in My Reports.' }) ?>
             </div>
           <?php endif ?>
         </section>
 
+        <?php if ($linkedItems || $linkedItemsUnavailable): ?>
+          <section class="lrd-card lrd-side-card tint-sage-soft">
+            <h2>Reported found items</h2>
+            <?php if ($linkedItemsUnavailable): ?>
+              <p class="lrd-side-sub">Found item information is temporarily unavailable. Please try again later.</p>
+            <?php endif; ?>
+            <?php foreach ($linkedItems as $linkedItem): ?>
+              <div class="lrd-side-sub">
+                <?php if (!empty($linkedItem['photo'])): ?>
+                  <img src="<?= esc(url('reports/found-photo', ['id' => $report->id, 'found_id' => $linkedItem['id'], 'photo' => $linkedItem['photo']])) ?>" alt="<?= esc($linkedItem['name']) ?>" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin:10px 0">
+                <?php endif; ?>
+                <strong><?= esc($linkedItem['name']) ?></strong>
+                <p><?= esc($linkedItem['description']) ?></p>
+                <p><?= esc($linkedItem['category']) ?> · <?= esc($linkedItem['location']) ?> · <?= esc($linkedItem['found_date']) ?></p>
+                <?php if (!empty($linkedItem['claim'])): ?>
+                  <p>Claim submitted. Check its status for the latest progress.</p>
+                <?php elseif ($linkedItem['status'] === 'pending_intake'): ?>
+                  <p>Awaiting drop-off at campus.</p>
+                <?php elseif ($linkedItem['status'] === 'available'): ?>
+                  <p>Received by campus and available to claim.</p>
+
+                <?php else: ?>
+                  <p><?= esc(ucfirst($linkedItem['status'])) ?>.</p>
+                <?php endif; ?>
+                <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::publicUrl('/found-items/' . $linkedItem['id'] . '?from_list=report')) ?>">View found item</a>
+              </div>
+            <?php endforeach; ?>
+          </section>
+        <?php endif; ?>
         <section class="lrd-card lrd-side-card tint-sage-soft" data-lrd-reveal>
           <span class="lrd-side-kicker">REPORT HISTORY</span>
           <h2>Activity timeline</h2>
@@ -180,8 +214,8 @@ try {
         <section class="lrd-card lrd-side-card tint-sage-soft" data-lrd-reveal>
           <span class="lrd-side-kicker">CAMPUS COMMUNITY</span>
           <h2>Recognise this item?</h2>
-          <p class="lrd-side-sub">If you found this item on campus, register it as a found item so our matching and handover workflow can connect it safely back to the owner.</p>
-          <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::publicUrl('/found-items/create')) ?>">Register found item</a>
+          <p class="lrd-side-sub">If you found this item, submit its details and bring it to a campus drop-off point. Your submission will reference this lost report.</p>
+          <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::publicUrl('/found-items/for-report/' . $report->id)) ?>">I found this item</a>
         </section>
       <?php endif ?>
     </aside>
@@ -194,7 +228,7 @@ try {
   <div class="lrd-modal-card">
     <span class="lrd-withdrawal-kicker">CONFIRM ACTION</span>
     <h3 id="lrdConfirmTitle">Withdraw this report?</h3>
-    <p class="lrd-modal-desc">This action cannot be undone. Your report will no longer appear in campus searches or automated matching.</p>
+    <p class="lrd-modal-desc">This action cannot be undone. This report will no longer appear in campus searches or automated matching.</p>
     <div class="lrd-modal-preview">
       <span>Reason</span>
       <p id="lrdModalReasonText"></p>

@@ -13,9 +13,10 @@
         <h1 class="tulfms-dark-h1">Notifications</h1>
         <p class="tulfms-dark-sub">Updates from your TULFMS activity appear here.</p>
       </div>
-      <button class="tulfms-btn-gold-inline" type="button" data-mark-all>Mark all as read</button>
+      <button class="tulfms-btn-gold-inline" type="button" data-mark-all disabled>Mark all as read</button>
     </div>
-    <div class="notification-feedback" data-notification-feedback role="status" aria-live="polite" hidden></div>
+    <div class="notification-feedback" data-notification-feedback role="alert" hidden></div>
+    <div class="sr-only" data-notification-status role="status"></div>
     <div class="notification-list" data-notification-list aria-live="polite" aria-busy="true">
       <div class="notification-loading">Loading notifications…</div>
     </div>

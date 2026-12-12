@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Record a successful item handover.
@@ -30,7 +31,7 @@ $claimant = $claim->claimant();
     <section class="card">
         <div class="card-header"><h3>Handover record</h3></div>
         <div class="card-body">
-            <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/handover')) ?>" class="form" novalidate data-confirm-form>
+            <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/handover')) ?>" class="form" novalidate data-inline-validation data-confirm-form>
                 <?= csrf_field() ?>
 
                 <div class="form-grid">
@@ -58,8 +59,9 @@ $claimant = $claim->claimant();
                     <input class="input <?= error_for('handover_at') ? 'input-error' : '' ?>" type="datetime-local"
                            id="handover_at" name="handover_at"
                            value="<?= e(old('handover_at', date('Y-m-d\TH:i'))) ?>"
-                           max="<?= e(date('Y-m-d\TH:i')) ?>" required>
-                    <span class="hint">Cannot be in the future.</span>
+                           min="<?= e(\Shared\DateWindow::earliest()->format('Y-m-d\TH:i')) ?>"
+                           max="<?= e(date('Y-m-d\TH:i')) ?>" aria-describedby="handover-date-hint" required>
+                    <span class="hint" id="handover-date-hint">Choose a date and time within the last <?= \Shared\DateWindow::DAYS ?> days.</span>
                     <?php if (error_for('handover_at')): ?><span class="error-text"><?= e(error_for('handover_at')) ?></span><?php endif; ?>
                 </div>
 

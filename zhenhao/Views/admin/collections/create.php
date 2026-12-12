@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
  * Arrange a collection appointment for an approved claim.
@@ -24,7 +25,7 @@
     <section class="card">
         <div class="card-header"><h3>Collection details</h3></div>
         <div class="card-body">
-            <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/collection')) ?>" class="form" novalidate>
+            <form method="post" action="<?= e(url('/admin/claims/' . $claim->claim_reference . '/collection')) ?>" class="form" novalidate data-inline-validation>
                 <?= csrf_field() ?>
 
                 <div class="form-grid">
@@ -33,8 +34,10 @@
                         <input class="input <?= error_for('scheduled_at') ? 'input-error' : '' ?>" type="datetime-local"
                                id="scheduled_at" name="scheduled_at"
                                value="<?= e(old('scheduled_at', date('Y-m-d\TH:i', strtotime('+3 days 10:00')))) ?>"
-                               min="<?= e(date('Y-m-d\TH:i', strtotime('+1 hour'))) ?>" required>
-                        <span class="hint">Must be in the future. The claimant is notified immediately.</span>
+                               min="<?= e(date('Y-m-d\TH:i', strtotime('+1 hour'))) ?>"
+                               max="<?= e(\Shared\DateWindow::latestAppointment()->format('Y-m-d\TH:i')) ?>"
+                               aria-describedby="collection-date-hint" required>
+                        <span class="hint" id="collection-date-hint">Choose an appointment within the next <?= \Shared\DateWindow::DAYS ?> days. The claimant is notified immediately.</span>
                         <?php if (error_for('scheduled_at')): ?><span class="error-text"><?= e(error_for('scheduled_at')) ?></span><?php endif; ?>
                     </div>
 

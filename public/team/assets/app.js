@@ -32,15 +32,6 @@ if (fileInput && removeSelectedPhoto) {
     document.querySelector('#report-photo-label')?.focus();
   });
 }
-const accountTypeButton = document.querySelector('#signin_role_view');
-if (accountTypeButton && accountTypeButton.classList.contains('account-type-button')) {
-  accountTypeButton.addEventListener('click', () => {
-    const isAdmin = accountTypeButton.getAttribute('aria-pressed') === 'true';
-    accountTypeButton.setAttribute('aria-pressed', String(!isAdmin));
-    document.querySelector('#account-type-value').textContent = isAdmin ? 'Student' : 'Admin';
-  });
-}
-
 const upload = fileInput?.closest('.tulfms-upload-zone');
 if (upload && typeof DataTransfer === 'function') {
   upload.addEventListener('dragover', (event) => {

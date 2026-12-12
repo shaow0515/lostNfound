@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shared;
 
 use Dotenv\Dotenv;
+use Dotenv\Exception\InvalidFileException;
 use RuntimeException;
 
 final class Settings
@@ -19,9 +20,23 @@ final class Settings
         if ($value !== false) {
             return $value;
         }
-        self::$file ??= Dotenv::createArrayBacked(
-            dirname(__DIR__),
-        )->safeLoad();
+        try {
+            self::$file ??= Dotenv::createArrayBacked(
+                dirname(__DIR__),
+                ['.env', '.env.local'],
+                false,
+            )->safeLoad();
+        } catch (InvalidFileException) {
+            // Dotenv can include the invalid value, including a credential, in its error.
+            $message = 'Invalid configuration. Check the syntax of .env and .env.local.';
+            if (PHP_SAPI === 'cli') {
+                throw new RuntimeException($message);
+            }
+            error_log('TULFMS: ' . $message);
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=UTF-8');
+            exit($message);
+        }
 
         return (string) (self::$file[$key] ?? $default);
     }

@@ -71,6 +71,18 @@ class NotificationService
         }, 3);
     }
 
+    public function notifyReportOwner(array $data, string $source): array
+    {
+        return DB::connection()->transaction(function () use ($data, $source): array {
+            $owner = \App\Controllers\LostApiController::activeReportOwner((string) $data['reference_id']);
+            if ($owner === null) {
+                return ['created' => 0, 'duplicates' => 0];
+            }
+            [, $created] = $this->createInTransaction(array_replace($data, ['user_id' => $owner]), $source);
+            return ['created' => $created ? 1 : 0, 'duplicates' => $created ? 0 : 1];
+        }, 3);
+    }
+
     public function paginated(string $userId, array $filters): array
     {
         $query = Notification::where('user_id', $userId);

@@ -75,8 +75,15 @@
       return parts.length === 3 && parts.every(Number.isFinite)
         ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
     };
-    let month = parse(date.value);
-    month.setDate(1);
+    const monthStart = value => {
+      const day = parse(value);
+      return new Date(day.getFullYear(), day.getMonth(), 1);
+    };
+    const firstMonth = date.min ? monthStart(date.min) : null;
+    const lastMonth = date.max ? monthStart(date.max) : null;
+    let month = monthStart(date.value || date.max);
+    if (firstMonth && month < firstMonth) month = firstMonth;
+    if (lastMonth && month > lastMonth) month = lastMonth;
     const formatValue = value => {
       if (!value) return 'Select a date';
       return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(parse(value));
@@ -99,8 +106,10 @@
       next.type = 'button';
       next.textContent = '›';
       next.setAttribute('aria-label', 'Next month');
-      prev.addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(); });
-      next.addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); });
+      prev.disabled = Boolean(firstMonth && month <= firstMonth);
+      next.disabled = Boolean(lastMonth && month >= lastMonth);
+      prev.addEventListener('click', () => moveMonth(-1));
+      next.addEventListener('click', () => moveMonth(1));
       header.append(prev, title, next);
       const grid = document.createElement('div');
       grid.className = 'found-calendar-grid';
@@ -129,12 +138,22 @@
       }
       menu.append(header, grid);
     }
+    function moveMonth(offset) {
+      month = new Date(month.getFullYear(), month.getMonth() + offset, 1);
+      render();
+      const label = offset < 0 ? 'Previous month' : 'Next month';
+      const control = menu.querySelector('button[aria-label="' + label + '"]:not(:disabled)');
+      (control || menu.querySelector('.found-calendar-grid button:not(:disabled)'))?.focus();
+    }
     date.addEventListener('change', render);
     render();
   }
 
   document.addEventListener('click', event => {
-    if (!event.target.closest('.found-picker')) closeMenus();
+    // A month change replaces the clicked button before the event reaches the document.
+    if (!event.composedPath().some(element => element.classList?.contains('found-picker'))) {
+      closeMenus();
+    }
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;

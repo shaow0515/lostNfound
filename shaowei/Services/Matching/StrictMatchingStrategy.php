@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Concrete Strategy requiring category, colour, place and date agreement.
+// Module owner: Ng Shao Wei.
+
 namespace App\Strategies;
 class StrictMatchingStrategy extends AttributeMatchingStrategy
 {

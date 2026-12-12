@@ -76,6 +76,17 @@ final class Identity
         return $user;
     }
 
+    public static function registrationUser(string $username, string $email): ?array
+    {
+        $actor = self::validate($_SESSION);
+        if (!$actor || $actor['role'] !== 'Administrator') { return null; }
+        if ($username === '' || mb_strlen($username) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) { return null; }
+        $query = Database::pdo('team')->prepare("SELECT user_id,full_name,email,phone,role FROM users WHERE (user_id=? OR full_name=?) AND email=? AND status='Active' AND role<>'Administrator' LIMIT 2");
+        $query->execute([$username, $username, $email]);
+        $users = $query->fetchAll();
+        return count($users) === 1 ? $users[0] : null;
+    }
+
     public static function role(array $user): string
     {
         return match ($user['role']) {

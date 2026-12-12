@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -40,7 +41,47 @@ class ClaimService
      * @param array<string, mixed> $data
      * @param array<int, array<string, mixed>> $files
      */
+    public function submitReport(User $user, int $foundItemId): OwnershipClaim
+    {
+        if ($user->isAdmin()) { throw new DomainException('Administrators cannot submit ownership claims.'); }
+        require_once dirname(__DIR__, 2) . '/shared/TeamApi.php';
+        $item = $this->foundItems->fetch($foundItemId);
+        $reportId = (string) ($item['linkedReportId'] ?? '');
+        if (!ctype_digit($reportId) || (int) ($item['linkedClaimantId'] ?? 0) !== (int) $user->id) {
+            throw new DomainException('Only the linked Lost Report owner can use this action.');
+        }
+        try {
+            $context = (new \Shared\TeamApi())->request(\Shared\Settings::teamUrl('api/lost-reports', [
+                'reportId' => $reportId, 'context' => '1', 'requestID' => bin2hex(random_bytes(12)),
+            ]))['data'];
+        } catch (\RuntimeException $error) {
+            throw new DomainException('Your original report is temporarily unavailable. Please try again.');
+        }
+        if ((int) ($context['claimantId'] ?? 0) !== (int) $user->id
+            || ($context['status'] ?? '') !== 'Open'
+            || in_array((string) $foundItemId, $context['dismissed'] ?? [], true)) {
+            throw new DomainException('This item is no longer linked to an open report of yours.');
+        }
+        $existing = OwnershipClaim::query()->where('found_item_id', $foundItemId)
+            ->where('claimant_id', $user->id)->whereIn('status', ['submitted', 'under_review', 'approved', 'collection_arranged'])->first();
+        if ($existing instanceof OwnershipClaim) { return $existing; }
+        $report = $context['report'];
+        return $this->create($user, $foundItemId, [
+            'claimant_description' => $report['description'],
+            'proof_details' => 'Claim submitted from original Lost Report #' . $reportId . '. Original description, date, location and attached photograph are available to the administrator at ' . \Shared\Settings::teamUrl('reports/show', ['id' => $reportId]),
+            'lost_date' => $report['lostDate'],
+            'lost_location' => mb_substr((string) $report['location'], 0, 150),
+            'contact_phone' => (string) ($context['contactPhone'] ?? ''),
+        ], [], true);
+    }
+
     public function submit(User $user, int $foundItemId, array $data, array $files): OwnershipClaim
+    {
+        if ($user->isAdmin()) { throw new DomainException('Administrators cannot submit ownership claims.'); }
+        return $this->create($user, $foundItemId, $data, $files);
+    }
+
+    private function create(User $user, int $foundItemId, array $data, array $files, bool $fromReport = false): OwnershipClaim
     {
         if ($foundItemId <= 0) {
             throw new DomainException('Please select a found item to claim.');
@@ -79,15 +120,15 @@ class ClaimService
         $lostDate = trim((string) ($data['lost_date'] ?? ''));
         $lostLocation = trim((string) ($data['lost_location'] ?? ''));
 
-        if (mb_strlen($claimantDescription) < 20 || mb_strlen($claimantDescription) > 2000) {
-            throw new DomainException('The item description must be between 20 and 2000 characters.');
+        if (mb_strlen($claimantDescription) < ($fromReport ? 1 : 10) || mb_strlen($claimantDescription) > 2000) {
+            throw new DomainException('The item description must be between 10 and 2000 characters.');
         }
 
-        if (mb_strlen($proofDetails) < 30 || mb_strlen($proofDetails) > 3000) {
-            throw new DomainException('The ownership proof details must be between 30 and 3000 characters.');
+        if (mb_strlen($proofDetails) < 10 || mb_strlen($proofDetails) > 3000) {
+            throw new DomainException('The ownership proof details must be between 10 and 3000 characters.');
         }
 
-        if ($contactPhone === '' || mb_strlen($contactPhone) > 30) {
+        if ((!$fromReport && $contactPhone === '') || mb_strlen($contactPhone) > 30) {
             throw new DomainException('A contact phone number is required.');
         }
 
@@ -106,7 +147,7 @@ class ClaimService
 
         $maxFiles = (int) config('app.upload.max_files', 3);
 
-        if ($validFiles === []) {
+        if (!$fromReport && $validFiles === []) {
             throw new DomainException('Please upload at least one supporting document.');
         }
 

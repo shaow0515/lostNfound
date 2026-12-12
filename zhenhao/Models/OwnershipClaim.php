@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 
 /**
  * TULFMS — Ownership Claim Verification and Handover Management
@@ -119,6 +120,9 @@ class OwnershipClaim extends Model
 
     public function statusLabel(): string
     {
+        if ($this->status === 'rejected' && str_starts_with((string) $this->decision_remarks, 'Approval cancelled: ')) {
+            return 'Approval cancelled';
+        }
         return status_label($this->status);
     }
 }

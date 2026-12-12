@@ -1,4 +1,5 @@
 <?php
+// Module owner: Liew Zheng Hao.
 /**
  * Locks shared claim/item records before checking business preconditions.
  * Author: Liew Zheng Hao

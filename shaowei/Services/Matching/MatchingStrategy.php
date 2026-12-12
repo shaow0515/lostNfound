@@ -1,5 +1,6 @@
 <?php
-// Module owner: Ng Shao Wei. Strategy interface from Practical 3 Part C.
+// Module owner: Ng Shao Wei.
+
 namespace App\Strategies;
 interface MatchingStrategy
 {

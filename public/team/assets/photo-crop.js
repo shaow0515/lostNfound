@@ -1,6 +1,6 @@
 (() => {
   if (!window.DataTransfer || !window.File || !HTMLCanvasElement.prototype.toBlob) return;
-  const inputs = [document.querySelector('.found-register-form input#photos'), document.querySelector('.tulfms-lost-form input#photo')].filter(Boolean);
+  const inputs = document.querySelectorAll('.found-register-form input#photos, .tulfms-lost-form input#photo, input[type=file][data-crop-evidence]');
   if (!inputs.length) return;
   const root = document.createElement('div');
   root.className = 'tulfms-crop-overlay';
@@ -10,7 +10,19 @@
   const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
   const slider = root.querySelector('input[type=range]'), step = root.querySelector('.tulfms-crop-step');
   const save = root.querySelector('.tulfms-crop-save'), error = root.querySelector('.tulfms-crop-error');
-  let input, files, output, index, img, url, cx, cy, zoom, dragging, processing = false, updating = false;
+  let input, files, imageIndexes, output, uploadLimit, index, img, url, cx, cy, zoom, dragging, processing = false, updating = false;
+  const megabyte = 1024 * 1024;
+  const isPhoto = file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+    || (!file.type && /\.(?:jpe?g|png|webp)$/i.test(file.name));
+  const isPdf = file => file.type === 'application/pdf' || (!file.type && /\.pdf$/i.test(file.name));
+  const replaceFiles = selection => {
+    const transfer = new DataTransfer();
+    selection.forEach(file => transfer.items.add(file));
+    updating = true;
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', {bubbles: true}));
+    updating = false;
+  };
   const release = () => { if (url) URL.revokeObjectURL(url); url = null; };
   const close = () => { if (processing) return; root.hidden = true; release(); input?.focus({preventScroll:true}); };
   const geometry = () => {
@@ -19,7 +31,7 @@
     cy = Math.max(side / 2, Math.min(img.naturalHeight - side / 2, cy));
     return { side, x: cx - side / 2, y: cy - side / 2 };
   };
-  const render = () => { if (!img) return; const g=geometry(); ctx.clearRect(0,0,360,360); ctx.drawImage(img,g.x,g.y,g.side,g.side,0,0,360,360); };
+  const render = () => { if (!img?.naturalWidth) return; const g=geometry(); ctx.clearRect(0,0,360,360); ctx.drawImage(img,g.x,g.y,g.side,g.side,0,0,360,360); };
   const load = () => {
     release(); error.hidden = true; slider.value = '1'; zoom = 1;
     step.textContent = files.length > 1 ? `Photo ${index + 1} of ${files.length} · ${files[index].name}` : files[index].name;
@@ -31,21 +43,49 @@
   };
   inputs.forEach((field) => {
     field.addEventListener('change', (event) => {
-      if (updating || event.tulfmsRemove || !field.files?.length) return;
-      const selected = Array.from(field.files), max = field.multiple ? 5 : 1, limit = field.multiple ? 4194304 : 2097152;
-      const previous = field._cropNotice;
-      if (previous) { previous.remove(); field._cropNotice = null; }
-      if (selected.length > max || selected.some(f => !['image/jpeg','image/png','image/webp'].includes(f.type) || f.size > 20971520)) {
+      if (updating) return;
+      const evidence = field.hasAttribute('data-crop-evidence');
+      if (event.tulfmsRemove && !evidence) return;
+
+      const selected = Array.from(field.files || []);
+      const max = evidence ? Number(field.dataset.maxFiles) || 3 : (field.multiple ? 5 : 1);
+      const limit = evidence ? Number(field.dataset.maxBytes) || 5 * megabyte : (field.multiple ? 4 : 2) * megabyte;
+      field._cropNotice?.remove();
+      field._cropNotice = null;
+      field.setCustomValidity('');
+
+      const invalid = selected.length > max || selected.some(file =>
+        isPhoto(file) ? file.size > 20 * megabyte : !evidence || !isPdf(file) || file.size > limit
+      );
+      if (invalid) {
         const notice = document.createElement('span');
-        notice.className = 'tulfms-inline-validation'; notice.setAttribute('role', 'alert');
-        notice.textContent = `Choose up to ${max} JPG, PNG or WebP photo${max > 1 ? 's' : ''}, each no larger than 20 MB.`;
-        (field.closest('.tulfms-upload-zone, .upload-area') || field).after(notice);
+        notice.className = 'tulfms-inline-validation';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = evidence
+          ? `Choose up to ${max} JPG, PNG, WebP or PDF files. Photos can be up to 20 MB before cropping. PDFs must be ${limit / megabyte} MB or smaller.`
+          : `Choose up to ${max} JPG, PNG or WebP photo${max > 1 ? 's' : ''}, each no larger than 20 MB.`;
+        (field.closest('.tulfms-upload-zone, .upload-area, .tulfms-dark-upload') || field).after(notice);
         field._cropNotice = notice;
         field.setCustomValidity(notice.textContent);
         return;
       }
-      field.setCustomValidity('');
-      input = field; files = selected; output = []; index = 0; root.hidden = false; load(); slider.focus({preventScroll:true});
+      if (event.tulfmsRemove) return;
+
+      const positions = [];
+      selected.forEach((file, position) => {
+        if (isPhoto(file)) positions.push(position);
+      });
+      if (!positions.length) return;
+
+      input = field;
+      uploadLimit = limit;
+      imageIndexes = positions;
+      files = positions.map(position => selected[position]);
+      output = selected;
+      index = 0;
+      root.hidden = false;
+      load();
+      slider.focus({preventScroll: true});
     });
     field.form?.addEventListener('submit', (event) => { if (!root.hidden && input === field) { event.preventDefault(); event.stopImmediatePropagation(); save.focus(); } }, true);
   });
@@ -56,7 +96,7 @@
     if (event.key === 'ArrowLeft') cx -= delta; if (event.key === 'ArrowRight') cx += delta;
     if (event.key === 'ArrowUp') cy -= delta; if (event.key === 'ArrowDown') cy += delta; render();
   });
-  canvas.addEventListener('pointerdown', (event) => { if (!img?.complete) return; dragging = {x:event.clientX,y:event.clientY}; canvas.setPointerCapture(event.pointerId); });
+  canvas.addEventListener('pointerdown', (event) => { if (!img?.naturalWidth) return; dragging = {x:event.clientX,y:event.clientY}; canvas.setPointerCapture(event.pointerId); });
   canvas.addEventListener('pointermove', (event) => {
     if (!dragging || !img) return;
     const side = Math.min(img.naturalWidth,img.naturalHeight) / zoom, size = canvas.getBoundingClientRect().width;
@@ -66,18 +106,19 @@
   canvas.addEventListener('pointerup', () => { dragging = null; });
   canvas.addEventListener('pointercancel', () => { dragging = null; });
   root.querySelector('.tulfms-crop-original').addEventListener('click', () => {
-    const limit = input.multiple ? 4194304 : 2097152;
-    if (files.some(file => file.size > limit)) {
-      error.textContent = `The original photo exceeds the ${input.multiple ? 4 : 2} MB upload limit. Crop it to reduce its size, or choose a smaller photo.`;
+    if (files.some(file => file.size > uploadLimit)) {
+      error.textContent = `The original photo exceeds the ${uploadLimit / megabyte} MB upload limit. Crop it to reduce its size, or choose a smaller photo.`;
       error.hidden = false;
       return;
     }
     close();
   });
   root.querySelector('.tulfms-crop-close').addEventListener('click', () => {
-    if (files.some(file => file.size > (input.multiple ? 4194304 : 2097152))) {
-      input.value = '';
-      updating = true; input.dispatchEvent(new Event('change', {bubbles:true})); updating = false;
+    if (files.some(file => file.size > uploadLimit)) {
+      const remaining = input.hasAttribute('data-crop-evidence')
+        ? Array.from(input.files).filter(file => file.size <= uploadLimit)
+        : [];
+      replaceFiles(remaining);
     }
     close();
   });
@@ -87,17 +128,17 @@
     processing = true; save.disabled = true; error.hidden = true;
     const g = geometry(), result = document.createElement('canvas'); result.width=1200; result.height=1200;
     result.getContext('2d').drawImage(img,g.x,g.y,g.side,g.side,0,0,1200,1200);
-    const limit = input.multiple ? 4194304 : 2097152;
+    const limit = uploadLimit;
     let blob = null;
     for (const quality of [0.88,0.76,0.62,0.48]) {
       blob = await new Promise(resolve => result.toBlob(resolve, 'image/webp', quality));
       if (blob && blob.size <= limit) break;
     }
     if (!blob || blob.size > limit) { error.textContent = 'The cropped photo is too large. Please use a smaller image.'; error.hidden = false; processing=false; save.disabled=false; return; }
-    output.push(new File([blob], files[index].name.replace(/\.[^.]+$/, '') + '.webp', {type:'image/webp', lastModified:Date.now()}));
+    output[imageIndexes[index]] = new File([blob], files[index].name.replace(/\.[^.]+$/, '') + '.webp', {type:'image/webp', lastModified:Date.now()});
     processing=false; save.disabled=false;
     if (++index < files.length) { load(); return; }
-    const transfer = new DataTransfer(); output.forEach(file => transfer.items.add(file));
-    updating=true; input.files=transfer.files; input.dispatchEvent(new Event('change',{bubbles:true})); updating=false; close();
+    replaceFiles(output);
+    close();
   });
 })();

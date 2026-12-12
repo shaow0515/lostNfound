@@ -4,6 +4,7 @@ use Shared\Settings;
 $dashboardQuery = ['from_dashboard' => 'admin/dashboard'];
 $shortcutQuery = '?' . http_build_query($dashboardQuery);
 $registerFoundUrl = Settings::publicUrl('/found-items/create' . $shortcutQuery);
+$campusIntakeUrl = Settings::publicUrl('/found-items/intake?'.http_build_query($dashboardQuery + ['intake_status' => 'pending_intake']));
 
 $totalUsers = (int) ($users->total ?? 0);
 $activeUsers = (int) ($users->active ?? 0);
@@ -111,10 +112,12 @@ $unreadNotif = (int) ($notifications->unread ?? 0);
               </a>
             </li>
             <li>
-              <a href="<?= esc($registerFoundUrl) ?>">
-                <span>Register found item</span>
-                <span class="bento-arrow" aria-hidden="true">→</span>
+              <a href="<?= esc($campusIntakeUrl) ?>">
+                <span>Campus intake</span>
+                <span aria-hidden="true">→</span>
               </a>
+
+
             </li>
           </ul>
         </div>
