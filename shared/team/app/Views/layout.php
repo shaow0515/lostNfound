@@ -6,9 +6,9 @@
             name="viewport"
             content="width=device-width, initial-scale=1"
         >
-        <title>TULFMS · <?= ($_GET['route'] ?? '') === 'admin/dashboard' ? 'Admin Dashboard' : 'Lost Item Reporting' ?></title>
+        <title>TULFMS · <?= esc($errorTitle ?? (($_GET['route'] ?? '') === 'admin/dashboard' ? 'Admin Dashboard' : 'Lost Item Reporting')) ?></title>
         <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-        <link rel="stylesheet" href="assets/app.css?v=remove-selected-photo">
+        <link rel="stylesheet" href="assets/app.css?v=request-error-contrast">
         <link rel="stylesheet" href="assets/user-management.css">
         <link
             rel="stylesheet"

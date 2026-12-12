@@ -117,6 +117,6 @@ $navClass = static fn (string $prefix, bool $exact = false): string => ($exact ?
     </form>
 </dialog>
 
-<script src="<?= e(asset('js/app.js') . '?v=claim-evidence') ?>"></script>
+<script src="<?= e(asset('js/app.js') . '?v=claim-file-contrast') ?>"></script>
 </body>
 </html>

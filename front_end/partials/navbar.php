@@ -44,6 +44,6 @@
 
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/photo-crop.css?v=2') ?>">
-<script src="<?= $escape($publicBase . '/team/assets/photo-crop.js?v=claim-evidence') ?>" defer></script>
+<script src="<?= $escape($publicBase . '/team/assets/photo-crop.js?v=photo-decode-state') ?>" defer></script>
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/upload-remove.css?v=1') ?>">

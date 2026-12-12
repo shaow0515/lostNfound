@@ -1,6 +1,6 @@
 # Module owner: Ng Shao Wei. Project-local limits; no global PHP settings changed.
 <IfModule php_module>
-    php_value upload_max_filesize 4M
+    php_value upload_max_filesize 5M
     php_value post_max_size 24M
     php_value max_file_uploads 5
 </IfModule>

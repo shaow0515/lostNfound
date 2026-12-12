@@ -5,7 +5,6 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 body.tulfms-shell {
   min-height: 100vh !important;
   margin: 0 !important;
-  padding-top: 106px !important;
   background-color: #dbe5ec !important;
   background-size: cover !important;
   background-position: center !important;
@@ -66,10 +65,8 @@ body.tulfms-shell > *:not(.tulfms-header-wrap, .tulfms-bg-layer, .skip) {
 }
 
 .tulfms-header-wrap {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  min-height: 106px;
   z-index: 9999;
   color: #132536;
   background: transparent;
@@ -772,14 +769,8 @@ body.tulfms-page-signin main.main {
 }
 
 @media (max-width: 720px) {
-  body.tulfms-page-found,
-  body.tulfms-page-signin {
-    padding-top: 0 !important;
-  }
-
-  .tulfms-page-found .tulfms-header-wrap,
-  .tulfms-page-signin .tulfms-header-wrap {
-    position: relative;
+  .tulfms-header-wrap {
+    min-height: 0;
   }
 
   .tulfms-page-found .tulfms-navbar,
@@ -1085,6 +1076,10 @@ body.tulfms-page-claims h2,
 body.tulfms-page-claims h3 {
   font-family: Georgia, "Palatino Linotype", serif;
   color: #f3c46b !important;
+}
+
+body.tulfms-page-claims .tulfms-crop-dialog h2 {
+  color: #102438 !important;
 }
 
 body.tulfms-page-claims .eyebrow,
@@ -1720,6 +1715,32 @@ body.tulfms-page-profile main.main {
   padding: 20px clamp(18px, 4.5vw, 56px) 60px !important;
   background: transparent !important;
 }
+
+.tulfms-shell .error-page {
+  padding: clamp(24px, 5vw, 45px);
+}
+
+.tulfms-dark .error-page.panel {
+  background: #14232d;
+  border-color: #44535c;
+  color: #f8f4ec;
+}
+
+.tulfms-dark .error-page .muted {
+  color: #d0dbe2;
+}
+
+.tulfms-dark .error-page .button {
+  background: #ecd195;
+  border-color: #ecd195;
+  color: #132230;
+  white-space: normal;
+}
+
+.tulfms-dark .error-page .button:hover {
+  background: #f6dda8;
+}
+
 .tulfms-folio-grid {
   display: grid;
   grid-template-columns: 355px 1fr;
@@ -2083,12 +2104,6 @@ body.tulfms-page-profile main.main {
 }
 
 @media (max-width: 720px) {
-  body:is(.tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) {
-    padding-top: 0 !important;
-  }
-  body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) .tulfms-header-wrap {
-    position: relative;
-  }
   body:is(.tulfms-page-found, .tulfms-page-profile, .tulfms-page-lost, .tulfms-page-claims) .tulfms-navbar {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 6px;
@@ -2712,6 +2727,16 @@ body.tulfms-page-profile main.main {
   text-align: center;
   padding: 22px 14px;
 }
+
+.tulfms-dark-upload .file-list {
+  color: #f2eee5;
+  overflow-wrap: anywhere;
+}
+
+.tulfms-dark-upload .file-list .tulfms-file-error {
+  color: #ffb0b2;
+}
+
 .tulfms-dark-upload:focus-within {
   outline: 2px solid #f6dca2;
   outline-offset: 2px;
@@ -3126,6 +3151,14 @@ body.tulfms-page-claims .callout-teal .eyebrow {
 body.tulfms-page-claims .callout strong {
   color: #ffffff !important;
   font-size: 1.05rem !important;
+}
+
+body.tulfms-page-claims .form-group .label {
+  color: #f2eee5;
+}
+
+body.tulfms-page-claims .form-group :is(.label-optional, .hint) {
+  color: #d0dbe2;
 }
 
 body.tulfms-page-claims .alert-error {

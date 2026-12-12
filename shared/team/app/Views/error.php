@@ -1,10 +1,14 @@
-<section class="panel error-page">
-    <p class="eyebrow">REQUEST <?= esc($status) ?></p>
-    <h1>
-        <?= $status === 404
-            ? 'We couldn’t find that.'
-            : 'This request needs attention.' ?>
-    </h1>
+<?php
+$errorTitle = match ($status) {
+    403 => 'Access denied',
+    404 => 'Page not found',
+    419 => 'Session expired',
+    429 => 'Too many requests',
+    default => 'We couldn’t complete your request',
+};
+?>
+<section class="panel error-page" aria-labelledby="request-error-title">
+    <h1 id="request-error-title"><?= esc($errorTitle) ?> (<?= esc($status) ?>)</h1>
     <p class="muted"><?= esc($message) ?></p>
-    <a class="button" href="<?= esc(url()) ?>">Back to reports</a>
+    <a class="button" href="<?= esc(url('reports')) ?>">Back to reports</a>
 </section>

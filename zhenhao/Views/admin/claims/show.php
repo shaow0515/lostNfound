@@ -95,7 +95,7 @@
             </div>
             <div class="card-body">
                 <?php if ($liveItem): ?>
-                    <div class="api-result">
+                    <div class="api-result alert-success">
                         <span class="status-dot status-dot-green"></span>
                         <span class="small">Retrieved successfully for verification.</span>
                     </div>

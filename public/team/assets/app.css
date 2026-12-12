@@ -400,6 +400,16 @@
   color: #465a60;
 }
 
+.lrd-linked-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
 .lrd-btn {
   display: inline-flex;
   align-items: center;
@@ -644,7 +654,7 @@
 
 @media (max-width: 960px) {
   .lrd-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .lrd-sidebar {
     position: static;

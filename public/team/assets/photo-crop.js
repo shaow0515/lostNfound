@@ -23,7 +23,16 @@
     input.dispatchEvent(new Event('change', {bubbles: true}));
     updating = false;
   };
-  const release = () => { if (url) URL.revokeObjectURL(url); url = null; };
+  const release = () => {
+    if (img) {
+      img.onload = null;
+      img.onerror = null;
+    }
+    if (url) URL.revokeObjectURL(url);
+    img = null;
+    url = null;
+    dragging = null;
+  };
   const close = () => { if (processing) return; root.hidden = true; release(); input?.focus({preventScroll:true}); };
   const geometry = () => {
     const side = Math.min(img.naturalWidth, img.naturalHeight) / zoom;
@@ -34,12 +43,22 @@
   const render = () => { if (!img?.naturalWidth) return; const g=geometry(); ctx.clearRect(0,0,360,360); ctx.drawImage(img,g.x,g.y,g.side,g.side,0,0,360,360); };
   const load = () => {
     release(); error.hidden = true; slider.value = '1'; zoom = 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    save.disabled = slider.disabled = true;
     step.textContent = files.length > 1 ? `Photo ${index + 1} of ${files.length} · ${files[index].name}` : files[index].name;
     save.textContent = index + 1 < files.length ? 'Crop next photo' : 'Use this crop';
     img = new Image(); url = URL.createObjectURL(files[index]);
-    img.onload = () => { cx = img.naturalWidth / 2; cy = img.naturalHeight / 2; render(); };
-    img.onerror = () => { error.textContent = 'This photo could not be opened. You can use the original or select another image.'; error.hidden = false; save.disabled = true; };
-    save.disabled = false; img.src = url;
+    img.onload = () => {
+      cx = img.naturalWidth / 2;
+      cy = img.naturalHeight / 2;
+      render();
+      save.disabled = slider.disabled = false;
+    };
+    img.onerror = () => {
+      error.textContent = 'This photo could not be opened. You can use the original or select another image.';
+      error.hidden = false;
+    };
+    img.src = url;
   };
   inputs.forEach((field) => {
     field.addEventListener('change', (event) => {
@@ -85,7 +104,7 @@
       index = 0;
       root.hidden = false;
       load();
-      slider.focus({preventScroll: true});
+      canvas.focus({preventScroll: true});
     });
     field.form?.addEventListener('submit', (event) => { if (!root.hidden && input === field) { event.preventDefault(); event.stopImmediatePropagation(); save.focus(); } }, true);
   });

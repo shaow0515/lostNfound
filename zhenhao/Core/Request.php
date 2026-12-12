@@ -35,11 +35,12 @@ class Request
         $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
         $base = rtrim(dirname($script), '/');
 
-        if ($base !== '' && $base !== '/' && str_starts_with($uri, $base)) {
+        if ($base !== '' && ($uri === $base || str_starts_with($uri, $base . '/'))) {
             $uri = substr($uri, strlen($base));
         }
 
-        $path = '/' . ltrim($uri, '/');
+        $path = '/' . trim($uri, '/');
+        $path = $path === '/' . basename($script) ? '/' : $path;
 
         return new self(
             $method,

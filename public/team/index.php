@@ -11,7 +11,7 @@ if (!Shared\Settings::enabled()) {
 }
 
 $api = str_starts_with(is_string($_GET['route'] ?? null) ? $_GET['route'] : '', 'api/');
-if (!$api && ($_GET['route'] ?? '') !== 'reports/photo') {
+if (!$api && !in_array($_GET['route'] ?? '', ['reports/photo', 'reports/found-photo'], true)) {
     Shared\Navigation::startBuffer();
 }
 

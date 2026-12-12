@@ -42,6 +42,8 @@ class UnclaimedItemController
     }
     public function change(Request $request, string $id, string $action)
     {
+        abort_unless(in_array($action, ['publish', 'receive', 'withdraw', 'archive', 'restore'], true), 404);
+
         $actor = $request->attributes->get('module_actor');
         $withdraw = $action === 'withdraw';
         $allowed = $withdraw

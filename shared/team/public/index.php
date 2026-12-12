@@ -22,6 +22,9 @@ try {
     require dirname(__DIR__) . '/bootstrap.php';
     $route = requestString($_GET, 'route', 'reports');
     $method = $_SERVER['REQUEST_METHOD'];
+    if ($method === 'HEAD') {
+        $method = 'GET';
+    }
     $routes = [
         'login' => ['GET', 'POST'],
         'logout' => ['POST'],

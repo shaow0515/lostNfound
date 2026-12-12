@@ -20,7 +20,7 @@ class ReportValidator
         foreach (['title' => [3, 120], 'description' => [10, 2000], 'location' => [3, 160]] as $field => [$min, $max]) {
             $len = mb_strlen($data[$field]);
             if ($len < $min || $len > $max || !mb_check_encoding($data[$field], 'UTF-8')) {
-                $errors[$field] = ucfirst($field) . " must contain $min–$max characters.";
+                $errors[$field] = ucfirst($field) . " must contain {$min}–{$max} characters.";
             }
         }
         if (!in_array($data['category'], self::CATEGORIES, true)) {

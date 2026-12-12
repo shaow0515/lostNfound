@@ -171,7 +171,7 @@
                 row.textContent = file.name + " · " + size;
 
                 if (file.size > maxBytes) {
-                    row.style.color = "#b91c1c";
+                    row.classList.add("tulfms-file-error");
                     row.textContent += " — too large (maximum 5 MB)";
                     problem = problem || "One or more files exceed the 5 MB limit.";
                 }
@@ -199,7 +199,7 @@
 
             if (problem) {
                 const warning = document.createElement("span");
-                warning.style.color = "#b91c1c";
+                warning.classList.add("tulfms-file-error");
                 warning.style.fontWeight = "600";
                 warning.textContent = problem;
                 fileList.appendChild(warning);
