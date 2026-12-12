@@ -63,7 +63,7 @@ $activeStatus = (string) ($filters['status'] ?? '');
 <?php
 $statusOptions = $unclaimed
     ? ['' => 'All statuses', 'due-soon' => 'Due soon', 'overdue' => 'Overdue', 'reserved' => 'Reserved', 'archived' => 'Archived', 'claimed' => 'Claimed', 'withdrawn' => 'Withdrawn']
-    : ['' => 'All statuses', 'due-soon' => 'Due soon', 'overdue' => 'Overdue', 'withdrawn' => 'My withdrawn'];
+    : ['' => 'All statuses', 'due-soon' => 'Due soon', 'overdue' => 'Overdue', 'claimed' => 'My claimed', 'withdrawn' => 'My withdrawn'];
 ?>
   <nav class="retention-filters" aria-label="Filter by retention status" style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;">
     <?php foreach ($statusOptions as $value => $label): ?>

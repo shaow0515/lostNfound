@@ -8,6 +8,7 @@
  * Module: BMIT3173 Integrative Programming — Module 4
  */
 ?>
+<a class="tulfms-back-arrow" href="<?= e(\Shared\Settings::teamUrl('admin/dashboard')) ?>" aria-label="Back to Admin Dashboard"></a>
 <div class="page-head">
     <div>
         <span class="eyebrow">Administration</span>

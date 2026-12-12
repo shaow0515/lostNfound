@@ -131,11 +131,11 @@ try {
       <?php if ($owner || $admin): ?>
         <section class="lrd-card lrd-side-card tint-navy-soft" data-lrd-reveal>
           <span class="lrd-side-kicker"><?= $admin ? 'REPORT ADMINISTRATION' : 'YOUR REPORT' ?></span>
-          <h2><?= $reportClaim && !$admin ? 'Your ownership claim' : 'Manage this report' ?></h2>
+          <h2><?= $reportClaim ? ($admin ? 'Ownership claim' : 'Your ownership claim') : 'Manage this report' ?></h2>
 
-          <?php if ($reportClaim && !$admin): ?>
-            <p class="lrd-side-sub">Your claim has been submitted. Report details are locked during verification.</p>
-            <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::claimUrl('/claims/' . rawurlencode($reportClaim['reference']) . '/status')) ?>">Check status</a>
+          <?php if ($reportClaim): ?>
+            <p class="lrd-side-sub"><?= $admin ? 'An ownership claim has been submitted for this report. View its verification and handover details.' : 'Your claim has been submitted. Report details are locked during verification.' ?></p>
+            <a class="lrd-btn lrd-btn-primary" href="<?= esc(Settings::claimUrl(($admin ? '/admin/claims/' : '/claims/') . rawurlencode($reportClaim['reference']) . ($admin ? '' : '/status')) . '?from=lost-report') ?>">Check status</a>
           <?php elseif ($report->state()->canEdit() || ($admin && !in_array($report->status, ['Withdrawn', 'Recovered'], true))): ?>
             <p class="lrd-side-sub"><?= $admin ? 'Withdraw this report from campus listings. Its record and activity history will be retained.' : 'Update item details if you remember more clues, or withdraw once recovered.' ?></p>
             <?php if (($owner || $admin) && !$reportClaim && $report->state()->canEdit()): ?>

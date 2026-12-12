@@ -51,7 +51,7 @@ final class Navigation
         $rootBase = preg_replace('#/public$#', '', $publicBase);
         $homeUrl = $rootBase . '/front_end/home.html';
         $logoUrl = $rootBase . '/front_end/images/tarumt-logo-transparent.png?v=school-icon';
-        $sharedCssUrl = $rootBase . '/front_end/css/shared-ui.css?v=module-qa-contrast';
+        $sharedCssUrl = $rootBase . '/front_end/css/shared-ui.css?v=claim-overview-contrast';
         $bgJsUrl = $rootBase . '/front_end/js/bg-parallax.js?v=found-tilt-2';
 
         $links = [

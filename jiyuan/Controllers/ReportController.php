@@ -112,7 +112,7 @@ class ReportController
         }
         $linkedItems = [];
         $linkedItemsUnavailable = false;
-        if ($owner && in_array($report->status, ['Open', 'In progress', 'Recovered'], true) && \Shared\Settings::enabled()) {
+        if (($owner || $admin) && in_array($report->status, ['Open', 'In progress', 'Recovered'], true) && \Shared\Settings::enabled()) {
             $client = curl_init(\Shared\Settings::publicUrl('/api/found-items/linked/' . $report->id));
             curl_setopt_array($client, [
                 CURLOPT_RETURNTRANSFER => true,
@@ -160,7 +160,11 @@ class ReportController
 
     public function foundPhoto(): never
     {
-        $report = $this->owned(requireUser());
+        $uid = requireUser();
+        $report = LostReport::find($this->id());
+        if (!$report || ($report->user_id !== $uid && currentUser()?->role !== 'Administrator')) {
+            throw new HttpException(404, 'Report not found.');
+        }
         $itemId = requestString($_GET, 'found_id');
         $photo = requestString($_GET, 'photo');
         if (!ctype_digit($itemId) || strlen($itemId) > 10 || !preg_match('/^[A-Za-z0-9_-]{1,80}$/D', $photo)) {

@@ -20,10 +20,26 @@ class FoundItemService
 
     private array $reportContexts = [];
     private array $claimProgress = [];
+    private ?array $completedClaims = null;
+
+    public function completedClaimFor(string $itemId): ?array
+    {
+        if (!\Shared\Settings::enabled()) { return null; }
+        if ($this->completedClaims === null) {
+            try { $this->completedClaims = (new \Shared\TeamApi())->completedClaims(); }
+            catch (\RuntimeException) { abort(503, 'Claim progress is temporarily unavailable. Please try again shortly.'); }
+        }
+        return $this->completedClaims[$itemId] ?? null;
+    }
 
     public function claimFor(string $itemId, string $claimantId): ?array
     {
-        if (!\Shared\Settings::enabled() || $claimantId === '') { return null; }
+        return $this->progressFor($claimantId)[$itemId] ?? null;
+    }
+
+    private function progressFor(string $claimantId): array
+    {
+        if (!\Shared\Settings::enabled() || $claimantId === '') { return []; }
         if (!array_key_exists($claimantId, $this->claimProgress)) {
             try {
                 $this->claimProgress[$claimantId] = (new \Shared\TeamApi())->claimProgress($claimantId);
@@ -31,7 +47,7 @@ class FoundItemService
                 abort(503, 'Claim progress is temporarily unavailable. Please try again shortly.');
             }
         }
-        return $this->claimProgress[$claimantId][$itemId] ?? null;
+        return $this->claimProgress[$claimantId];
     }
 
     private function visibility(array $item): array
@@ -83,6 +99,12 @@ class FoundItemService
         ?string $viewerId = null,
     ): array {
         $claimedIds = [];
+        $myClaimedIds = [];
+        if (!$unclaimed && ($filters['status'] ?? '') === 'claimed' && $viewerId !== null && $viewerId !== '') {
+            // Scope to the claimant, independently of the finder who registered the item.
+            $myClaimedIds = array_filter($this->progressFor($viewerId),
+                static fn(array $claim): bool => $claim['status'] === 'handed_over');
+        }
         if ($unclaimed && ($filters['status'] ?? '') === 'claimed') {
             try { $claimedIds = array_fill_keys((new \Shared\TeamApi())->claimedItemIds(), true); }
             catch (\RuntimeException) { abort(503, 'Claimed item information is temporarily unavailable. Please try again shortly.'); }
@@ -92,10 +114,13 @@ class FoundItemService
                 $filters,
                 $unclaimed,
                 $claimedIds,
+                $myClaimedIds,
                 $viewerId,
             ) {
                 $myWithdrawn = !$unclaimed && ($filters['status'] ?? '') === 'withdrawn';
-                if ($myWithdrawn) {
+                if (!$unclaimed && ($filters['status'] ?? '') === 'claimed') {
+                    if (!isset($myClaimedIds[(string) $item['id']])) { return false; }
+                } elseif ($myWithdrawn) {
                     if ($viewerId === null || $viewerId === '' || empty($item['withdrawn']) || (string)$item['owner_id'] !== $viewerId) { return false; }
                 } elseif ($item['status'] === 'pending_intake' || (!$unclaimed && (!empty($item['withdrawn']) || !empty($item['private_match']) || in_array($item['status'], ['archived', 'claimed', 'reserved'], true)))) {
                     return false;
@@ -143,7 +168,7 @@ class FoundItemService
                 $matchesStatus = match ($status) {
                     '' => true,
                     'withdrawn' => !empty($item['withdrawn']),
-                    'claimed' => $unclaimed ? isset($claimedIds[(string)$item['id']]) : $item['status'] === 'claimed',
+                    'claimed' => $unclaimed ? isset($claimedIds[(string)$item['id']]) : isset($myClaimedIds[(string)$item['id']]),
                     'overdue' => $item['overdue'],
                     'due-soon' => $item['status'] === 'available' &&
                         $item['days_remaining'] >= 0 &&

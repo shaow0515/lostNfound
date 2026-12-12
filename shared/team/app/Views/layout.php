@@ -16,6 +16,8 @@
         >
         <link rel="stylesheet" href="assets/admin-dashboard.css?v=notification-input-contrast">
         <script src="assets/app.js?v=remove-selected-photo" defer></script>
+        <link rel="stylesheet" href="assets/password-visibility.css?v=1">
+        <script src="assets/password-visibility.js?v=1" defer></script>
         <?php if (($_GET['route'] ?? '') === 'reports/show'): ?><script src="assets/lost-report-detail.js?v=withdraw-once" defer></script><?php endif ?>
         <script src="assets/admin-glass.js?v=1" defer></script>
         <?php if (($_GET['route'] ?? '') === 'admin/dashboard'): ?><script src="assets/admin-dashboard-tilt.js?v=1" defer></script><?php elseif (($_GET['route'] ?? '') === 'admin/overview'): ?><script src="assets/admin-dashboard-suite.js?v=1" defer></script><?php endif ?>

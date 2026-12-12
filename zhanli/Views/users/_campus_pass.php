@@ -46,6 +46,7 @@ $activeSub = (string) ($_GET['route'] ?? 'profile');
     </a>
     <?php if ($passRole !== 'Administrator'): ?>
       <a class="tulfms-pass-link" href="<?= esc(url('reports', ['mine' => '1'])) ?>"><span>My reports</span></a>
+      <a class="tulfms-pass-link" href="<?= esc(\Shared\Settings::claimUrl('/claims')) ?>"><span>My claims</span></a>
     <?php endif ?>
     <?php if ($passRole === 'Administrator'): ?>
       <div class="tulfms-pass-divider"></div>

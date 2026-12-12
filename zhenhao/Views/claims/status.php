@@ -7,8 +7,11 @@
  * Author: [Your Full Name]
  * Module: BMIT3173 Integrative Programming — Module 4
  */
+$claimOrigin = claim_origin_navigation($claim, $claimSource ?? null);
+$claimNavigation = $claimOrigin['query'];
+$claimBackHref = $claimOrigin['href'] ?? url('/claims/' . $claim->claim_reference);
 ?>
-<a class="tulfms-back-arrow" href="<?= e(url('/claims/' . $claim->claim_reference)) ?>" aria-label="Back to claim details"></a>
+<a class="tulfms-back-arrow" href="<?= e($claimBackHref) ?>" aria-label="<?= $claimOrigin['label'] ?? 'Back to claim details' ?>"></a>
 
 <div class="page-head">
     <div>
@@ -18,7 +21,7 @@
     </div>
     <div class="page-actions">
         <?php $status = $claim->status; require BASE_PATH . '/Views/partials/status-badge.php'; ?>
-        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference)) ?>">Full details</a>
+        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference) . $claimNavigation) ?>">Full details</a>
     </div>
 </div>
 
@@ -81,7 +84,7 @@
                     <div><dt>Contact</dt><dd><?= e($claim->contact_phone) ?></dd></div>
                 </dl>
                 <div class="stack-sm">
-                    <a class="btn btn-primary btn-block" href="<?= e(url('/claims/' . $claim->claim_reference)) ?>">View full claim details</a>
+                    <a class="btn btn-primary btn-block" href="<?= e(url('/claims/' . $claim->claim_reference) . $claimNavigation) ?>">View full claim details</a>
                 </div>
             </div>
         </section>

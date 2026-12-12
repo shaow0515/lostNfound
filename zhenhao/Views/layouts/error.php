@@ -33,7 +33,7 @@
 <?= e($exception->getFile()) ?>:<?= (int) $exception->getLine() ?></pre>
             </details>
         <?php endif; ?>
-        <a class="btn btn-primary" href="<?= e(url('/dashboard')) ?>">Back to dashboard</a>
+        <a class="btn btn-primary" href="<?= e(url(is_admin() ? '/admin/claims' : '/claims')) ?>">Back to claims</a>
     </main>
 </body>
 </html>

@@ -3517,3 +3517,22 @@ body.tulfms-page-claims:has(.admin-stage) .appointment-body p {
 .tulfms-found-card .tulfms-found-meta { line-height: 18px; }
 .tulfms-found-card .tulfms-claim-btn { margin-top: 20px; }
 .tulfms-dark-panel.notification-page .notification-item p { color: #f3c46b; }
+
+/* Integrated claim overview and error pages use the shared dark palette. */
+body.tulfms-page-claims .stat-card,
+body.tulfms-page-claims .error-card {
+  background: rgba(12, 23, 33, .88);
+  border-color: rgba(196, 210, 223, .25);
+  color: #f5f1e8;
+  backdrop-filter: blur(16px);
+}
+body.tulfms-page-claims .stat-card .stat-label,
+body.tulfms-page-claims .stat-card .stat-foot,
+body.tulfms-page-claims .error-card p,
+body.tulfms-page-claims .error-card .brand small { color: #c2cbd0 !important; }
+body.tulfms-page-claims .stat-card .stat-value { color: #f3ce82; }
+body.tulfms-page-claims .stat-card::after { opacity: .09; }
+body.tulfms-page-claims .error-card .brand { color: #f5f1e8; }
+body.tulfms-page-claims .error-card .btn-secondary { color: #f4ddb0; background: rgba(232,196,117,.1); border-color: rgba(232,196,117,.45); }
+body.tulfms-page-claims.error-body { display: block; padding: 0; }
+body.tulfms-page-claims.error-body .error-card { margin: 48px auto; width: min(560px, calc(100% - 40px)); }

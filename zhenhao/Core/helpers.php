@@ -19,6 +19,28 @@ use App\Integration\NotificationInbox;
 
 require_once dirname(__DIR__, 2) . '/shared/DateWindow.php';
 
+/** Resolve only known app pages; never accept an arbitrary return URL. */
+function claim_origin_navigation(object $claim, mixed $source): array
+{
+    if (!in_array($source, ['claimed', 'found-item', 'found-report', 'lost-report'], true)) {
+        return ['query' => '', 'href' => null, 'label' => null];
+    }
+    $href = null;
+    $label = null;
+    if ($source === 'lost-report') {
+        if (preg_match('/^Claim submitted from original Lost Report #([1-9][0-9]*)\./', (string) $claim->proof_details, $match)) {
+            $href = \Shared\Settings::teamUrl('reports/show', ['id' => $match[1]]);
+            $label = 'Back to my lost report';
+        }
+    } else {
+        $query = $source === 'claimed' ? '?status=claimed' : ($source === 'found-report' ? '?from_list=report' : '');
+        if ($source === 'claimed' && is_admin()) { $query .= '&from_list=unclaimed'; }
+        $href = \Shared\Settings::publicUrl('/found-items/' . (int) $claim->found_item_id . $query);
+        $label = 'Back to found item details';
+    }
+    return ['query' => $href === null ? '' : '?from=' . $source, 'href' => $href, 'label' => $label];
+}
+
 function base_path(string $path = ''): string
 {
     return BASE_PATH . ($path !== '' ? '/' . ltrim($path, '/\\') : '');

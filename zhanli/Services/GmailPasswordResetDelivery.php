@@ -50,7 +50,7 @@ class GmailPasswordResetDelivery
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) { return false; }
         $scheme = strtolower((string) $parts['scheme']);
         $host = strtolower((string) $parts['host']);
-        if ($scheme !== 'https' && !($scheme === 'http' && $host === '127.0.0.1')) { return false; }
+        if ($scheme !== 'https' && !($scheme === 'http' && in_array($host, ['127.0.0.1', 'localhost', '::1'], true))) { return false; }
         if (isset($parts['port']) && ($parts['port'] < 1 || $parts['port'] > 65535)) { return false; }
         $path = (string) ($parts['path'] ?? '');
         if (preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\r\n]~', $path)) { return false; }

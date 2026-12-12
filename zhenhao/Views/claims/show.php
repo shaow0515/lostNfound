@@ -16,9 +16,12 @@ if (preg_match('/^Claim submitted from original Lost Report #([1-9][0-9]*)\./', 
 $backHref = $sourceReportId
     ? \Shared\Settings::teamUrl('reports/show', ['id' => $sourceReportId])
     : url($isAdminView ? '/admin/claims' : '/claims');
+$claimOrigin = claim_origin_navigation($claim, $claimSource ?? null);
+$claimNavigation = $claimOrigin['query'];
+$backHref = $claimOrigin['href'] ?? $backHref;
 ?>
 <a class="tulfms-back-arrow" href="<?= e($backHref) ?>"
-   aria-label="<?= $sourceReportId ? 'Back to my lost report' : ($isAdminView ? 'Back to claim queue' : 'Back to my claims') ?>"></a>
+   aria-label="<?= $claimOrigin['label'] ?? ($sourceReportId ? 'Back to my lost report' : ($isAdminView ? 'Back to claim queue' : 'Back to my claims')) ?>"></a>
 
 <div class="page-head">
     <div>
@@ -28,9 +31,9 @@ $backHref = $sourceReportId
     </div>
     <div class="page-actions">
         <?php $status = $claim->status; require BASE_PATH . '/Views/partials/status-badge.php'; ?>
-        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference . '/status')) ?>">Status tracker</a>
+        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference . '/status') . $claimNavigation) ?>">Status tracker</a>
         <?php if ($canReview): ?>
-            <a class="btn btn-primary" href="<?= e(url('/admin/claims/' . $claim->claim_reference)) ?>">Open review workspace</a>
+            <a class="btn btn-primary" href="<?= e(url('/admin/claims/' . $claim->claim_reference) . $claimNavigation) ?>">Open review workspace</a>
         <?php endif; ?>
     </div>
 </div>
@@ -177,7 +180,7 @@ $backHref = $sourceReportId
                     <?php elseif ($isAdminView): ?>
                         <p class="note small">You are the claimant, so you cannot review or decide this claim. Separation of duties is enforced.</p>
                     <?php endif; ?>
-                    <a class="btn <?= $canReview ? 'btn-secondary' : 'btn-primary' ?> btn-block" href="<?= e(url('/claims/' . $claim->claim_reference . '/status')) ?>">Open status tracker</a>
+                    <a class="btn <?= $canReview ? 'btn-secondary' : 'btn-primary' ?> btn-block" href="<?= e(url('/claims/' . $claim->claim_reference . '/status') . $claimNavigation) ?>">Open status tracker</a>
                 </div>
             </div>
         </section>

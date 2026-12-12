@@ -192,6 +192,7 @@ class ClaimController extends Controller
         $workflow = new ClaimWorkflow($claim, $user);
 
         return $this->view('claims/show', [
+            'claimSource' => $request->query('from'),
             'title' => 'Claim ' . $claim->claim_reference,
             'claim' => $claim,
             'workflow' => $workflow,
@@ -216,6 +217,7 @@ class ClaimController extends Controller
         );
 
         return $this->view('claims/status', [
+            'claimSource' => $request->query('from'),
             'title' => 'Claim status — ' . $claim->claim_reference,
             'claim' => $claim,
             'history' => $claim->statusHistory(),

@@ -7,8 +7,11 @@
  * Author: [Your Full Name]
  * Module: BMIT3173 Integrative Programming — Module 4
  */
+$claimOrigin = claim_origin_navigation($claim, $claimSource ?? null);
+$claimNavigation = $claimOrigin['query'];
+$claimBackHref = $claimOrigin['href'] ?? url('/admin/claims');
 ?>
-<a class="tulfms-back-arrow" href="<?= e(url('/admin/claims')) ?>" aria-label="Back to claim queue"></a>
+<a class="tulfms-back-arrow" href="<?= e($claimBackHref) ?>" aria-label="<?= $claimOrigin['label'] ?? 'Back to claim queue' ?>"></a>
 
 <div class="page-head">
     <div>
@@ -18,7 +21,7 @@
     </div>
     <div class="page-actions">
         <?php $status = $claim->status; require BASE_PATH . '/Views/partials/status-badge.php'; ?>
-        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference)) ?>">Claimant view</a>
+        <a class="btn btn-secondary" href="<?= e(url('/claims/' . $claim->claim_reference) . $claimNavigation) ?>">Claimant view</a>
     </div>
 </div>
 

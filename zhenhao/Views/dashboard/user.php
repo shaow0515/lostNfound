@@ -8,6 +8,7 @@
  * Module: BMIT3173 Integrative Programming — Module 4
  */
 ?>
+<a class="tulfms-back-arrow" href="<?= e(url('/claims')) ?>" aria-label="Back to my claims"></a>
 <div class="page-head">
     <div>
         <span class="eyebrow">My workspace</span>

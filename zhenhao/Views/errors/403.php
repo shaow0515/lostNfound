@@ -10,8 +10,4 @@
 ?>
 <div class="error-hint">
     <p class="small text-muted">This area is restricted to the account or role that owns the record. If you believe you should have access, contact the lost-and-found administrator.</p>
-    <div class="error-actions">
-        <a class="btn btn-secondary btn-sm" href="<?= e(url('/found-items')) ?>">Browse found items</a>
-        <a class="btn btn-secondary btn-sm" href="<?= e(url('/claims')) ?>">My claims</a>
-    </div>
 </div>

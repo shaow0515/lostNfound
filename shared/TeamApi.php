@@ -82,6 +82,13 @@ final class TeamApi
         ]), null, null, 'module2')['data'];
     }
 
+    public function completedClaims(): array
+    {
+        return $this->request(Settings::claimUrl('/api/internal/completed-claims') . '?' . http_build_query([
+            'requestID' => bin2hex(random_bytes(12)), 'timestamp' => gmdate('c'),
+        ]), null, null, 'module2')['data'];
+    }
+
     public function claimProgress(string $claimantId): array
     {
         return $this->request(Settings::claimUrl('/api/internal/progress') . '?' . http_build_query([

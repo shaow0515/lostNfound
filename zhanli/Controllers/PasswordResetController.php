@@ -30,12 +30,14 @@ class PasswordResetController
                     );
                 } catch (\Throwable) {
                     error_log('TULFMS password reset request failed.');
+                    http_response_code(503);
+                    $deliveryAvailable = false;
                 }
                 if ($retryAfter !== null) {
                     http_response_code(429);
                     header('Retry-After: ' . $retryAfter);
                 }
-                $submitted = true;
+                $submitted = $deliveryAvailable;
             }
         }
         view('users/forgot-password', compact('submitted', 'deliveryAvailable', 'retryAfter'));

@@ -27,11 +27,7 @@ class DashboardController extends Controller
     {
         $user = $this->currentUser();
 
-        if ($user->isAdmin()) {
-            return $this->adminDashboard();
-        }
-
-        return $this->userDashboard((int) $user->id);
+        return Response::redirect(url($user->isAdmin() ? '/admin/claims' : '/claims'));
     }
 
     private function adminDashboard(): Response

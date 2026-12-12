@@ -29,10 +29,11 @@ if ($list === 'mine' || $list === 'intake') {
     $backUrl = route($list === 'mine' ? 'found.mine' : 'found.intake', [], $backFilters);
     $backLabel = $list === 'mine' ? 'Back to my registered items' : 'Back to campus intake';
 }
-if (!empty($linkedOwner) && !empty($item['lost_report_id'])) {
+if (!empty($item['lost_report_id']) && ($list === 'report' || (!empty($linkedOwner) && ($listQuery['status'] ?? '') !== 'claimed'))) {
     $backUrl = \Shared\Settings::teamUrl('reports/show', ['id' => $item['lost_report_id']]);
-    $backLabel = 'Back to my lost report';
+    $backLabel = $actor['role'] === 'admin' ? 'Back to lost report' : 'Back to my lost report';
 }
+$claimOriginQuery = '?from=' . ($list === 'report' ? 'found-report' : (($listQuery['status'] ?? '') === 'claimed' ? 'claimed' : 'found-item'));
 $withdrawn = !empty($item['withdrawn']);
 $pending = $item['status'] === 'pending_intake';
 $restore = $actor['role'] === 'admin' && $item['status'] === 'archived';
@@ -196,11 +197,17 @@ $canClaim = \Shared\Settings::enabled()
         </section>
       <?php endif; ?>
 
-      <?php if ($actor['role'] !== 'admin' && $ownClaim !== null): ?>
+      <?php if ($actor['role'] === 'admin' && $completedClaim !== null): ?>
+        <section class="tulfms-glass-card">
+          <h2 class="tulfms-card-h2">Ownership claim</h2>
+          <p class="tulfms-card-muted">This item has been returned to its owner. View its claim and handover details.</p>
+          <a class="tulfms-btn-black" href="<?= escape(\Shared\Settings::claimUrl('/admin/claims/' . rawurlencode($completedClaim['reference'])) . $claimOriginQuery) ?>">Check status</a>
+        </section>
+      <?php elseif ($actor['role'] !== 'admin' && $ownClaim !== null): ?>
         <section class="tulfms-glass-card">
           <h2 class="tulfms-card-h2">Your ownership claim</h2>
           <p class="tulfms-card-muted">Your claim has been submitted. Follow its verification and collection progress.</p>
-          <a class="tulfms-btn-black" href="<?= escape(\Shared\Settings::claimUrl('/claims/' . rawurlencode($ownClaim['reference']) . '/status')) ?>">Check status</a>
+          <a class="tulfms-btn-black" href="<?= escape(\Shared\Settings::claimUrl('/claims/' . rawurlencode($ownClaim['reference']) . '/status') . $claimOriginQuery) ?>">Check status</a>
         </section>
       <?php elseif ($actor['role'] !== 'admin' && !empty($linkedOwner) && !empty($item['lost_report_id'])): ?>
         <section class="tulfms-glass-card">

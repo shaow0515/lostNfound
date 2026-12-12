@@ -32,6 +32,20 @@ class ClaimStatusApiController extends ApiController
         return Response::json(['status' => 'S', 'data' => array_map('strval', $query->fetchAll(\PDO::FETCH_COLUMN))]);
     }
 
+    public function completedClaims(Request $request): Response
+    {
+        $error = $this->validateMetadata($request, '/api/internal/completed-claims');
+        if ($error instanceof Response) { return $error; }
+        $query = \App\Core\Database::connection()->query("SELECT found_item_id, claim_reference, status FROM ownership_claims WHERE status='handed_over' ORDER BY id DESC");
+        $claims = [];
+        foreach ($query->fetchAll(\PDO::FETCH_ASSOC) as $claim) {
+            $claims[(string) $claim['found_item_id']] ??= [
+                'reference' => $claim['claim_reference'], 'status' => $claim['status'],
+            ];
+        }
+        return Response::json(['status' => 'S', 'data' => $claims]);
+    }
+
     public function progress(Request $request): Response
     {
         $error = $this->validateMetadata($request, '/api/internal/progress');

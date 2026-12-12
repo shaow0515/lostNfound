@@ -36,7 +36,7 @@ class FoundItemController
                 Rule::in([
                     ...($unclaimed
                         ? ['available', 'claimed', 'archived', 'reserved', 'overdue', 'due-soon', 'withdrawn']
-                        : ['available', 'overdue', 'due-soon', 'withdrawn']),
+                        : ['available', 'overdue', 'due-soon', 'claimed', 'withdrawn']),
                 ]),
             ],
             'from' => ['nullable', 'date_format:Y-m-d'],
@@ -180,7 +180,9 @@ class FoundItemController
         abort_if((!empty($item['withdrawn']) || !empty($item['private_match']) || $item['status'] === 'pending_intake') && !$canManage && !$linkedOwner, 404);
         $canAmend = $this->policy->amend($request->attributes->get('module_actor'), $item);
         $ownClaim = $this->items->claimFor((string) $item['id'], (string) $request->attributes->get('module_actor')['id']);
-        return view('found-items.show', compact('item', 'canManage', 'canAmend', 'linkedOwner', 'ownClaim'));
+        $completedClaim = $this->policy->administer($request->attributes->get('module_actor')) && $item['status'] === 'claimed'
+            ? $this->items->completedClaimFor((string) $item['id']) : null;
+        return view('found-items.show', compact('item', 'canManage', 'canAmend', 'linkedOwner', 'ownClaim', 'completedClaim'));
     }
     public function edit(Request $request, string $id)
     {

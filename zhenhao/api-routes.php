@@ -18,6 +18,7 @@ use App\Core\Router;
 /** @var Router $router */
 
 $router->group('/api', ['api'], static function (Router $router): void {
+    $router->get('/internal/completed-claims', [ClaimStatusApiController::class, 'completedClaims']);
     $router->get('/internal/claimed-items', [ClaimStatusApiController::class, 'claimedItems']);
     $router->get('/internal/progress', [ClaimStatusApiController::class, 'progress']);
     // Services exposed by Module 4.

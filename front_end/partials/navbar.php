@@ -40,7 +40,7 @@
 <script src="<?= $escape($publicBase . '/team/assets/unified-select.js?v=5') ?>" defer></script>
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/inline-validation.css?v=1') ?>">
-<script src="<?= $escape($publicBase . '/team/assets/inline-validation.js?v=account-errors-1') ?>" defer></script>
+<script src="<?= $escape($publicBase . '/team/assets/inline-validation.js?v=password-field-wrap') ?>" defer></script>
 
 
 <link rel="stylesheet" href="<?= $escape($publicBase . '/team/assets/photo-crop.css?v=2') ?>">

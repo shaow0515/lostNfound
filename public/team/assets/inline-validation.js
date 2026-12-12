@@ -43,7 +43,7 @@
         note.className = 'tulfms-inline-validation';
         note.setAttribute('role', 'alert');
         note.textContent = hint(field);
-        const picker = field.closest('.found-picker, .tulfms-select-wrap');
+        const picker = field.closest('.found-picker, .tulfms-select-wrap, .tulfms-password-field');
         const upload = field.type === 'file' ? field.closest('.tulfms-upload-zone, .upload-area, .tulfms-dark-upload') : null;
         (upload || picker || field).after(note);
         field._tulfmsValidation = note;

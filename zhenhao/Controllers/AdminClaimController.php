@@ -83,6 +83,7 @@ class AdminClaimController extends Controller
         }
 
         return $this->view('admin/claims/show', [
+            'claimSource' => $request->query('from'),
             'title' => 'Verify claim ' . $claim->claim_reference,
             'claim' => $claim,
             'workflow' => new ClaimWorkflow($claim, $user),
@@ -105,7 +106,7 @@ class AdminClaimController extends Controller
         $this->authorize(ClaimPolicy::review($user, $claim), 'Administrator access is required.');
         try {
             (new ClaimWorkflow($claim, $user))->cancelApproval($request->string('remarks'));
-            $this->flashSuccess('Approval cancelled. The item is available for review again.');
+            $this->flashSuccess('Approval cancelled. This claim is closed and the item is available for a new claim.');
         } catch (DomainException $error) {
             $this->flashError($error->getMessage());
         }
